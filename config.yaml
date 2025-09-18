@@ -1,0 +1,43 @@
+# Global settings for the pipeline
+db_path: "./textbook_db_all"
+global_settings:
+  chunk_size_tokens: 500
+  chunk_overlap_tokens: 50
+  embedding_batch_size: 100
+
+# List of all textbook processing jobs
+textbook_jobs:
+  - file_paths: 
+      - lech1ps-merged.pdf
+    collection_name: chemistry_ncert_class12_part1
+    start_page: 15
+    end_page: 172 # Please verify this page number
+
+  - file_paths: 
+      - lech2ps-merged.pdf
+    collection_name: chemistry_ncert_class12_part2
+    start_page: 1 # Please verify this page number
+    end_page: 300 # Please verify this page number
+
+  - file_paths: 
+      - leph2ps_merged.pdf
+    collection_name: physics_ncert_class12_part2
+    start_page: 1 # Please verify this page number
+    end_page: 300 # Please verify this page number
+  
+  - file_paths:
+      - lebo1ps-combined-part-1.pdf
+      - lebo1ps-combined-part-2.pdf
+      - lebo1ps-combined-part-3.pdf
+      - lebo1ps-combined-part-4.pdf
+      - lebo1ps-combined-part-5.pdf
+      - lebo1ps-combined-part-6.pdf
+      - lebo1ps-combined-part-7.pdf
+      - lebo1ps-combined-part-8.pdf  
+      - lebo1ps-combined-part-9.pdf   
+      - lebo1ps-combined-part-10.pdf  
+      - lebo1ps-combined-part-11.pdf  
+      - lebo1ps-combined-part-12.pdf  
+    collection_name: biology_ncert_class12_full
+    start_page: 1 # For multi-part books, it's often best to process all pages
+    end_page: 999   # A high number ensures all pages in each part are readnd_page: 999  

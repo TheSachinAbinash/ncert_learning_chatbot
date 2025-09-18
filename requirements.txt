@@ -1,0 +1,14 @@
+Flask
+Flask-Cors
+requests
+langchain
+langchain-community
+langchain-text-splitters
+chromadb
+ollama
+nomic
+tiktoken
+PyYAML
+PyMuPDF
+python-dotenv
+tqdm

@@ -1,0 +1,20 @@
+.chat-card {
+  width: 100%;
+  max-width: 800px;
+  height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-body {
+  flex-grow: 1;
+  overflow-y: auto;
+}
+
+.list-group-item {
+  border: none;
+}
+
+.message-bubble {
+  max-width: 80%;
+}
