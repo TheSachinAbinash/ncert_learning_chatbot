@@ -92,6 +92,20 @@ class WorkspaceTests(unittest.TestCase):
         with self.assertRaisesRegex(InspectionError, "preview name"):
             build_workspace(self.root, self.manifest, annotations_path=None)
 
+    def test_failed_diagnostic_is_embedded_without_changing_source_reports(self):
+        checks = {"schema_version": 1, "split": "development_diagnostic", "checks": [
+            {"id": "missing-table", "kind": "table_shape", "source_id": "chemistry",
+             "document_id": "sha256:" + "a" * 64, "page_number": 1,
+             "target_id": "not-recovered", "expected": [2, 2]}]}
+        (self.root / "structure-checks.json").write_text(json.dumps(checks), encoding="utf-8")
+        original = (self.root / "chemistry" / "recovery.json").read_bytes()
+        build_workspace(self.root, self.manifest, annotations_path=None)
+        result = json.loads((self.root / "structure-evaluation.json").read_text(encoding="utf-8"))
+        self.assertEqual(result["summary"]["unmatched"], 1)
+        self.assertFalse(result["held_out"])
+        self.assertFalse(result["eligible_for_answer_index"])
+        self.assertEqual((self.root / "chemistry" / "recovery.json").read_bytes(), original)
+
     def test_unregistered_source_and_changed_url_are_rejected(self):
         path = self.root / "chemistry" / "recovery.json"
         report = json.loads(path.read_text())

@@ -164,5 +164,13 @@
   };
   window.addEventListener('beforeunload',event=>{if(correctionDrafts.size || Object.keys(drafts).length || (!persistentReviews && reviews.records.length)){event.preventDefault();event.returnValue='';}});
   byId('sample-total').textContent=data.documents.reduce((sum,d)=>sum+d.pages.length,0);byId('source-total').textContent=data.documents.length;
+  const diagnostic=data.structure_evaluation;
+  if(diagnostic){
+    byId('structure-evaluation').hidden=false;
+    const panel=byId('structure-evaluation-content');panel.append(make('p','Development checks across the sampled sources, evaluated on raw extraction. These are not held-out accuracy results. Manual figure registration checks retention of a selected area, not automatic diagram understanding. Saved corrections do not change these baseline counts.'));
+    const labels={cell_text:'Cell text',cell_symbol:'Scientific symbol',table_shape:'Table dimensions',caption_text:'Linked caption',figure_region:'Manual region registration'};
+    for(const [kind,count] of Object.entries(diagnostic.summary.by_kind)){const row=make('div',undefined,'check-result');row.append(make('span',labels[kind]),make('span',`${count.matched} / ${count.total} checks matched`));panel.append(row);}
+    for(const result of diagnostic.cases){const row=make('div',undefined,'check-result');row.append(make('span',result.id.replaceAll('-',' ')),make('span',result.matched?'Matched this check':`Unresolved · ${result.reason.replaceAll('_',' ')}`));panel.append(row);}
+  }
   renderDocument();
 })();

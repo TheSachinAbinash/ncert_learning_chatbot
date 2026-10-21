@@ -59,4 +59,29 @@ node --test ingestion/tests/review-store.test.cjs
 
 The validator is read-only. It accepts only the known schema, at most 2 MiB, 250 region records, 50 revisions per region, 20,000 characters per transcription, 2,000 per reason, and 80 per reviewer. It checks every revision, not just the latest. It does not promote any record into an answer index. See `docs/INGESTION_CORRECTION_WORKFLOW.md` for the phase-three result and manual acceptance checklist.
 
+**Tables and source figures.** The workspace now includes a separate structure inspector. Native table candidates preserve unresolved `null` values, empty strings, and missing row slots distinctly. OCR grids retain row/column positions, source boxes, failure flags, and links to the existing region-correction editor. Unextracted slots stay visible rather than being filled with guesses. Headers and merged-cell spans are `null` because they have not been established. A verified text cell never verifies table topology.
+
+Embedded PDF images start with an unclassified role; a raster may be decoration, a page background, a scan, a table, or a figure. `samples/structure_annotations.json` registers three manually selected figures against source fingerprints, including a Physics vector diagram missed by raster extraction. Biology's caption is recovered only from its explicitly selected source rectangle. These are developer annotations, not automatic diagram detection, scientific interpretation, or an end-user region drawing tool. Manual and raw regions coexist so the original detector output is preserved.
+
+Packaging writes `structures.json` and embeds the same records without a runtime fetch. The structure export contains raw candidates only; export corrections separately. In the inspector, clicking an OCR cell opens its transcription review. Native tables lack individual cell geometry and cannot use that cell-level correction action yet. Crop previews display retained page pixels, not regenerated diagrams.
+
+To generate a separate structure artifact without overwriting an existing file:
+
+```powershell
+python -m ingestion.structures --workspace output/ingestion/phase2 --out tmp/structures-export.json
+```
+
+The default annotation file matches the registered six-page experiments. Supply `--annotations path/to/annotations.json` for a different sample; unknown sources, stale fingerprints, invalid boxes, and duplicate IDs fail. `build_workspace` can omit annotations with the Python API's `annotations_path=None` for synthetic packaging checks. Structural output has a 2 MiB budget; annotation input has a 128 KiB cap. Table dimensions are capped at 64 rows and 32 columns. These checks do not replace the future parser process sandbox.
+
+**Source-scoped fidelity diagnostics.** A bounded runner checks exact case-sensitive cell text (whitespace collapsed only), literal scientific symbols in a specific cell, table dimensions, caption associations, and figure-region registration. It does not accept a correct word elsewhere on the page as a replacement. It reports separate check kinds and always labels this development set as non-held-out. Supplied private check records and reports remain under ignored `output/ingestion/`.
+
+```powershell
+python -m ingestion.evaluate_structures --manifest output/ingestion/phase2/structures.json --checks output/ingestion/phase2/structure-checks.json
+node --test ingestion/tests/review-store.test.cjs ingestion/tests/structure-view.test.cjs
+```
+
+Add `--out NEW_FILE.json` for a new diagnostic artifact. Packaging automatically re-evaluates `structure-checks.json` when it is present in the workspace and embeds the results in a separate diagnostic panel. Checks run on raw extraction, so saved corrections do not silently improve the baseline score. The CLI result is operational success even when checks fail; inspect `summary.unmatched` rather than interpreting process exit 0 as extraction correctness.
+
+See `docs/INGESTION_STRUCTURES.md` for measured observations, schema limits, and remaining acceptance work. The full Python suite and both Node test files run without private originals, downloads, or network access.
+
 Baseline documentation: [pdfplumber](https://github.com/jsvine/pdfplumber), [pypdf text-extraction limitations](https://pypdf.readthedocs.io/en/stable/user/extract-text.html).
