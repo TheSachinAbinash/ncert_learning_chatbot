@@ -63,7 +63,7 @@ class WorkspaceTests(unittest.TestCase):
                                             "subjects": [{"id": "fixture-subject", "files": sources}]}), encoding="utf-8")
 
     def test_package_embeds_inert_data_and_preserves_required_ui_elements(self):
-        result = build_workspace(self.root, self.manifest)
+        result = build_workspace(self.root, self.manifest, annotations_path=None)
         html = (self.root / "index.html").read_text(encoding="utf-8")
         self.assertNotIn("</script><script>alert(1)</script>", html)
         parsed = EmbeddedData()
@@ -77,6 +77,9 @@ class WorkspaceTests(unittest.TestCase):
         self.assertEqual(len(data["review_targets"]), 3)
         self.assertEqual(data["review_targets"][0]["text"], "safe source")
         self.assertTrue((self.root / "review-store.js").is_file())
+        self.assertTrue((self.root / "structure-view.js").is_file())
+        self.assertEqual(json.loads((self.root / "structures.json").read_text(encoding="utf-8")), data["structure_manifest"])
+        self.assertEqual(data["structure_manifest"]["summary"]["approved_for_answers"], 0)
         self.assertIn('src="review-store.js"', html)
         self.assertEqual(data["documents"][0]["pages"][0]["native"]["native_text"], "safe source")
         self.assertEqual(result["sampled_content_pages"], 3)
@@ -87,7 +90,7 @@ class WorkspaceTests(unittest.TestCase):
         report["pages"][0]["preview"] = "../../private.jpg"
         path.write_text(json.dumps(report))
         with self.assertRaisesRegex(InspectionError, "preview name"):
-            build_workspace(self.root, self.manifest)
+            build_workspace(self.root, self.manifest, annotations_path=None)
 
     def test_unregistered_source_and_changed_url_are_rejected(self):
         path = self.root / "chemistry" / "recovery.json"
@@ -95,12 +98,12 @@ class WorkspaceTests(unittest.TestCase):
         report["source"]["id"] = "outside"
         path.write_text(json.dumps(report))
         with self.assertRaises(InspectionError):
-            build_workspace(self.root, self.manifest)
+            build_workspace(self.root, self.manifest, annotations_path=None)
         report["source"]["id"] = "chemistry"
         report["source"]["url"] = "https://example.com/"
         path.write_text(json.dumps(report))
         with self.assertRaisesRegex(InspectionError, "URL differs"):
-            build_workspace(self.root, self.manifest)
+            build_workspace(self.root, self.manifest, annotations_path=None)
 
 
 if __name__ == "__main__":

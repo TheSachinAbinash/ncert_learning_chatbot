@@ -16,6 +16,14 @@
   const targetIndex = new Map(targets.map(t => [store.key(t), t]));
   const reviewStorageKey = 'ncert.source-studio.corrections.v1:' + data.documents.map(d => d.document_id).sort().join('|');
   const correctionDrafts = new Map();
+  const structureView = globalThis.StructureView.mount(byId('structure-workspace'),{
+    onCellSelect(key){
+      const target=targetIndex.get(key);if(!target)return;
+      mode='grid_cell';selected=page.candidates.filter(c=>c.method===mode).findIndex(c=>c.id===target.region_id);
+      renderContent();byId('corrected-text').focus();byId('corrected-text').scrollIntoView({block:'center'});
+    },
+    onHighlight(box){highlight(box);byId('source-image').scrollIntoView({block:'center'});}
+  });
   const stateLabels = {needs_correction:'Needs correction',corrected_pending_review:'Awaiting text review',verified_text:'Text verified',excluded:'Excluded'};
   let reviews = store.empty(), persistentReviews = true;
   try { const saved = localStorage.getItem(reviewStorageKey); if(saved) reviews = store.validate(JSON.parse(saved), targets); }
@@ -66,7 +74,7 @@
     if(state!=='verified_text')draft.checks={compared_with_source:false,text_complete_for_region:false};
     try {
       reviews=store.append(reviews,target,{...draft,state,updated_at:new Date().toISOString()},targets);
-      correctionDrafts.delete(store.key(target));const persisted=persistReviews();renderCorrection();
+      correctionDrafts.delete(store.key(target));const persisted=persistReviews();renderCorrection();renderStructures();
       byId('correction-status').textContent=persisted?'Saved on this device. Raw extraction is unchanged; no answer evidence approved.':'Saved in memory only. Browser storage is unavailable or held an incompatible copy. Export corrections before closing.';
       byId('transfer-status').textContent=`${reviews.records.length} regions with saved decisions. ${persistentReviews?'Export a backup to keep your review portable.':'Memory only: export your corrections before closing.'}`;
     }catch(error){byId('correction-status').textContent=error.message;}
@@ -104,6 +112,11 @@
     Object.entries(doc.evaluation.counts).forEach(([method,count])=>{ const c=make('div');c.append(make('strong',`${count.matched}/${count.total}`),make('span',modeLabels[method]));scores.append(c);});area.append(scores);
     doc.evaluation.cases.forEach(c=>{ const row=make('div',undefined,'check-result');row.append(make('span',`${c.id.replaceAll('-',' ')} · ${c.expected}`),make('span',c.observed[mode].matched?'Recovered in this method':'Not recovered in this method'));area.append(row);});
   }
+  function renderStructures() {
+    const layout=data.structure_manifest.documents.find(d=>d.source.id===doc.source.id && d.document_id===doc.document_id).pages.find(p=>p.page_number===page.page_number);
+    structureView.update({sourceId:doc.source.id,documentId:doc.document_id,sourcePage:page,layout,reviews,imageUrl:`${doc.asset_prefix}/${page.preview}`});
+    byId('structure-status').textContent=`${layout.tables.length} table candidates · ${layout.visual_regions.length} visual regions on this page. Vector figures need manual selection; a missing candidate does not mean missing source content.`;
+  }
   function renderPage() {
     byId('page-list').replaceChildren();doc.pages.forEach(p=>{const b=make('button',`PDF page ${p.page_number}`);b.setAttribute('aria-pressed',String(p===page));b.onclick=()=>{page=p;selected=0;renderPage();};byId('page-list').append(b);});
     byId('sample-description').textContent=`${doc.pages.length} of ${doc.summary.source_pages} source pages sampled`;
@@ -113,7 +126,7 @@
     const panel=byId('diagnostics-content');panel.replaceChildren();panel.append(make('p',`Source fingerprint: ${doc.document_id}`),make('p',`Engine: ${doc.engine.engine} · ${doc.engine.language || 'language unavailable'} · ${doc.summary.elapsed_seconds}s for this sampled run; not a device performance benchmark.`));
     const list=make('ul');doc.limitations.forEach(t=>list.append(make('li',t)));panel.append(list);
     const skipped=page.native.raster_regions_not_sampled || 0;if(skipped)panel.append(make('p',`${skipped} smaller raster regions were not sampled.`));
-    renderContent();
+    renderContent();renderStructures();
   }
   function renderDocument() {
     byId('sources').replaceChildren();data.documents.forEach(d=>{const b=make('button',undefined,'source-button');b.setAttribute('aria-pressed',String(d===doc));b.setAttribute('aria-label',`Review ${d.subject}`);const icon=make('span','PDF','source-icon');const label=make('span');label.append(make('strong',d.subject),make('small',`${d.pages.length} pages sampled · needs review`));b.append(icon,label);b.onclick=()=>{doc=d;page=d.pages[0];selected=0;renderDocument();};byId('sources').append(b);});
@@ -128,6 +141,7 @@
     try{localStorage.setItem(storageKey,JSON.stringify(notes));byId('note-status').textContent='Saved in this browser. No answer evidence was approved.';}catch(_){byId('note-status').textContent='Browser storage unavailable. Export notes to keep this review.';}
   };
   byId('export-notes').onclick=()=>download({schema_version:1,kind:'review_notes_only',notes:Object.values(notes)},'source-studio-review-notes.json');
+  byId('export-structures').onclick=()=>{download(data.structure_manifest,'source-studio-structures.json');byId('structure-status').textContent='Export requested for raw structure candidates across all sampled pages. Corrections export separately; neither file grants answer eligibility.';};
   ['corrected-text','review-reason','reviewer-name'].forEach(id=>byId(id).oninput=()=>editCorrection(true));
   ['check-source','check-complete'].forEach(id=>byId(id).onchange=()=>editCorrection(false));
   byId('save-correction').onclick=()=>saveReview('corrected_pending_review');
@@ -143,7 +157,7 @@
       if(file.size>store.MAX_BYTES)throw new Error('Review file exceeds 2 MiB.');
       const incoming=JSON.parse(await file.text());
       // Merge is atomic: validation or conflicting histories leave every local record untouched.
-      reviews=store.merge(reviews,incoming,targets);const persisted=persistReviews();renderCorrection();
+      reviews=store.merge(reviews,incoming,targets);const persisted=persistReviews();renderCorrection();renderStructures();
       byId('transfer-status').textContent=`Imported and checked ${incoming.records.length} region records. ${persisted?'Saved on this device.':'Memory only: export before closing.'} Unsaved drafts are preserved. No answer evidence approved.`;
     }catch(error){byId('transfer-status').textContent=`Import rejected; local corrections unchanged. ${error.message}`;}
     finally{byId('review-file').value='';}

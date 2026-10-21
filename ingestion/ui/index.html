@@ -7,6 +7,7 @@
   <title>Source Studio · NCERT Learning Companion</title>
   <link rel="stylesheet" href="workbench.css">
   <script defer src="review-store.js"></script>
+  <script defer src="structure-view.js"></script>
   <script defer src="workbench.js"></script>
 </head>
 <body>
@@ -18,7 +19,7 @@
       <div class="collection"><span class="folder-icon" aria-hidden="true">▱</span><div>ingestion-engine<small>Google Drive · read only</small></div></div>
       <div id="sources" class="sources"></div>
       <div class="sidebar-note"><span class="status-dot"></span> Local processing<p>Originals stay in Drive. This workspace contains selected previews and extraction candidates.</p></div>
-      <div class="sidebar-footer">Experiment 03<span>Corrections & text review</span></div>
+      <div class="sidebar-footer">Experiment 04<span>Tables & source figures</span></div>
     </aside>
     <main id="workspace" tabindex="-1">
       <header class="topbar"><div class="breadcrumb">Ingestion lab <span>/</span> Source review</div><span class="stage-label">DEVELOPMENT PREVIEW</span></header>
@@ -45,6 +46,7 @@
             </section>
             <div class="evidence-note"><span aria-hidden="true">◌</span><p>Text review does not approve this page for answers. Chemical structures, equations, and table relationships need separate verification.</p></div></section>
         </div>
+        <section class="structures-section" aria-labelledby="structure-title"><div class="structures-heading"><div><div class="eyebrow">KEEP THE SOURCE IN VIEW</div><h3 id="structure-title">Tables, images & figures</h3><p>Inspect candidate relationships before using them as evidence.</p></div><button id="export-structures" class="button secondary">Export structure records ↗</button></div><div id="structure-workspace"></div><p id="structure-status" class="field-help" role="status">Structure records remain unapproved for answers.</p></section>
         <section class="notes-section"><div><h3>Page notes</h3><p>Capture questions that span more than one region.</p><button id="export-notes" class="text-button">Export page notes ↗</button></div><div class="notes-editor"><label class="sr-only" for="review-note">Review note</label><textarea id="review-note" rows="2" maxlength="2000" placeholder="For example: the triple bond is missing in this cell…"></textarea><div class="note-actions"><p id="note-status" role="status">Notes stay in this browser. Saving is not ingestion approval.</p><button id="save-note" class="button primary">Save note</button></div></div></section>
       </section>
       <section id="evaluation" class="evaluation" hidden></section>

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "kind": "manual_visual_regions",
+  "regions": [
+    {
+      "source_id": "1brwLT-eOvyLMK5aslqyolhTDi20j4ZnB",
+      "document_id": "sha256:655eae5654a59969294b29ddef68a903a53f00e64df4b5853c6108a7b5c6a447",
+      "page_number": 3,
+      "id": "manual-shell-diagram",
+      "bbox": [75, 235, 245, 360],
+      "role": "figure",
+      "title": "Spherical shell diagram · manually selected",
+      "caption_bbox": null
+    },
+    {
+      "source_id": "19KjIS50riDCPdjgjRBifsFb9T0-BIv-Y",
+      "document_id": "sha256:2b8e0238ea647cac73a34f337d6d37872b2e248759c5accfbaf12368b2b8530f",
+      "page_number": 7,
+      "id": "manual-cell-diagram",
+      "bbox": [300.3500061, 226, 537.4500122, 405.1499939],
+      "role": "figure",
+      "title": "Cell illustration · manually selected",
+      "caption_bbox": null
+    },
+    {
+      "source_id": "19KjIS50riDCPdjgjRBifsFb9T0-BIv-Y",
+      "document_id": "sha256:2b8e0238ea647cac73a34f337d6d37872b2e248759c5accfbaf12368b2b8530f",
+      "page_number": 9,
+      "id": "manual-inheritance-figure",
+      "bbox": [75.75, 72, 538.4900055, 333.0299988],
+      "role": "figure",
+      "title": "Inheritance illustration and plot · manually selected",
+      "caption_bbox": [250, 344, 365, 361]
+    }
+  ]
+}

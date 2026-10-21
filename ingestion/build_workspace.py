@@ -8,11 +8,12 @@ from pathlib import Path
 
 from .inspect_pdf import InspectionError, MIB, registered_source
 from .review import review_targets
+from .structures import DEFAULT_ANNOTATIONS, MAX_OUTPUT_BYTES, build_manifest
 
 REPORTS = (("Chemistry", "chemistry"), ("Physics", "physics"), ("Biology", "biology-content"))
 
 
-def load_documents(root, manifest_path=Path("ingestion/samples/drive_inventory.json")):
+def load_documents(root, manifest_path=Path("ingestion/samples/drive_inventory.json"), *, retain_words=False):
     root = Path(root).resolve()
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     documents = []
@@ -36,7 +37,8 @@ def load_documents(root, manifest_path=Path("ingestion/samples/drive_inventory.j
             if not asset.is_relative_to(root) or not asset.is_file():
                 raise InspectionError("Source preview missing or outside the experiment root.")
             page["native"].pop("characters", None)
-            page["native"].pop("words", None)
+            if not retain_words:
+                page["native"].pop("words", None)
             page["native"].pop("reference_text", None)
             for candidate in page["candidates"]:
                 candidate.pop("words", None)
@@ -46,16 +48,30 @@ def load_documents(root, manifest_path=Path("ingestion/samples/drive_inventory.j
     return documents
 
 
-def build_workspace(root, manifest_path=Path("ingestion/samples/drive_inventory.json")):
+def build_workspace(root, manifest_path=Path("ingestion/samples/drive_inventory.json"), *, annotations_path=DEFAULT_ANNOTATIONS):
     root = Path(root).resolve()
-    documents = load_documents(root, manifest_path)
-    payload = json.dumps({"documents": documents, "review_targets": review_targets(documents)}, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e")
+    documents = load_documents(root, manifest_path, retain_words=True)
+    annotations = None
+    if annotations_path is not None:
+        if Path(annotations_path).stat().st_size > 128 * 1024:
+            raise InspectionError("Annotation file exceeds 128 KiB.")
+        annotations = json.loads(Path(annotations_path).read_text(encoding="utf-8"))
+    structures = build_manifest(documents, annotations)
+    for document in documents:
+        for page in document["pages"]:
+            page["native"].pop("words", None)
+    encoded_structures = json.dumps(structures, ensure_ascii=False, separators=(",", ":"))
+    if len(encoded_structures.encode("utf-8")) > MAX_OUTPUT_BYTES:
+        raise InspectionError("Structured output exceeds 2 MiB.")
+    payload = json.dumps({"documents": documents, "review_targets": review_targets(documents),
+        "structure_manifest": structures}, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e")
     templates = Path(__file__).with_name("ui")
     html = (templates / "index.html").read_text(encoding="utf-8")
     if html.count("__INSPECTION_DATA__") != 1:
         raise InspectionError("Workspace template data slot is ambiguous.")
     (root / "index.html").write_text(html.replace("__INSPECTION_DATA__", payload), encoding="utf-8")
-    for name in ("workbench.css", "review-store.js", "workbench.js"):
+    (root / "structures.json").write_text(encoded_structures, encoding="utf-8")
+    for name in ("workbench.css", "review-store.js", "structure-view.js", "workbench.js"):
         (root / name).write_text((templates / name).read_text(encoding="utf-8"), encoding="utf-8")
     total = sum(p.stat().st_size for p in root.rglob("*") if p.is_file())
     if total > 8 * MIB:
