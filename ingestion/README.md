@@ -1,4 +1,4 @@
-**Ingestion lab.** The native-text baseline and a sampled local OCR/layout experiment are implemented. Both use originals registered under the authorized `ingestion-engine` Drive root. Neither changes originals, approves answer evidence, or creates embeddings. Drive discovery remains connector-assisted, not a finished application integration.
+**Ingestion lab.** Native PDF inspection, sampled local OCR, correction overlays, and structured source candidates are implemented for the registered Drive samples. A durable job runner now adds bounded PDF, PNG/JPEG, and PPTX adapters, exercised with small original synthetic inputs. Neither route changes originals, approves answer evidence, or creates embeddings. Drive discovery remains connector-assisted, not a finished application integration.
 
 Install the small baseline environment with `python -m pip install -r ingestion/requirements.txt`. Codex already has compatible bundled Python/PDF dependencies, so the initial experiment required no package installation. For tests, use `ingestion/requirements-test.txt`.
 
@@ -12,7 +12,7 @@ Add `--renderer C:/path/to/pdftoppm.exe` to include original-page JPEGs for page
 
 Outputs are `inspection.json`, a self-contained `index.html`, and at most four 1100-pixel page previews. Reports include source hash, extractor versions, page accounting, both native extraction results, words/characters with coordinates, image-region rectangles, candidate tables, and review flags. Original text is never lowercased or stripped of subject names. Every page remains unapproved, including apparently readable pages. Table candidates and word ordering are unverified, and image regions must not be treated as transcribed chemistry knowledge.
 
-The generated files and source cache are ignored by git to avoid distributing source content accidentally. Small render previews are retained locally for review; temporary source originals should be removed after an experiment. The code itself never deletes user files. Document-level hard time/memory limits, general layout reconstruction, resumable jobs, images, and presentations remain subsequent work.
+The generated files and source cache are ignored by git to avoid distributing source content accidentally. Small render previews are retained locally for review; temporary source originals should be removed after an experiment. The code itself never deletes user files. Document-level hard time/memory limits, general layout reconstruction, full slide rendering, and unified review across formats remain subsequent work.
 
 Run meaningful synthetic checks without private PDFs or network access:
 
@@ -85,3 +85,52 @@ Add `--out NEW_FILE.json` for a new diagnostic artifact. Packaging automatically
 See `docs/INGESTION_STRUCTURES.md` for measured observations, schema limits, and remaining acceptance work. The full Python suite and both Node test files run without private originals, downloads, or network access.
 
 Baseline documentation: [pdfplumber](https://github.com/jsvine/pdfplumber), [pypdf text-extraction limitations](https://pypdf.readthedocs.io/en/stable/user/extract-text.html).
+
+**Durable imports.** `ingestion.jobs` stores per-page/slide checkpoints and assets together in SQLite. Originals are referenced by path and SHA-256, never copied into the database. A job may resume with a restaged copy at another path only when the bytes match. The earlier `inspect_pdf` and `recover_pdf` experiment CLIs remain unchanged; job units are a separate, explicitly unapproved contract and are not yet wired into their correction workspace.
+
+```powershell
+python -m ingestion.jobs create path/to/source.png --ocr windows --language en-US
+python -m ingestion.jobs run JOB_ID --max-units 1
+python -m ingestion.jobs status JOB_ID
+python -m ingestion.jobs run JOB_ID
+python -m ingestion.jobs run JOB_ID --retry-failed
+python -m ingestion.jobs run JOB_ID --source-path path/to/the/same/original.png
+```
+
+Use `--ocr disabled` (the default) for native-only extraction or to inspect an image without transcribing it. This produces an explicit transcription gap, never an empty successful OCR result. `--units 1 3` on creation selects physical PDF pages or presentation-order slides. Registered Drive PDFs can be bound to the existing allowlist with `--drive-source-id`; the staged file must match its pinned hash and size. This CLI does not discover, download, or expand Drive access. Local imports are explicitly named files, not a directory scan.
+
+Pause and cancel requests take effect between units, preserving the unit currently being processed. Cancelled jobs require an explicit resume:
+
+```powershell
+python -m ingestion.jobs pause JOB_ID
+python -m ingestion.jobs cancel JOB_ID
+python -m ingestion.jobs resume JOB_ID
+```
+
+`run` resumes paused/interrupted jobs and skips successful units. Failed units are retried only with `--retry-failed`. Changed originals or extraction signatures cannot silently reuse previous results. Package/code fingerprints and OCR options are part of the job identity. OS file locks prevent two workers from using the same job; SQLite transactions commit a unit result and its preview blobs together. The database defaults to `output/ingestion/jobs.sqlite3`; pass `--db PATH` before the subcommand for a separate store.
+
+Images support PNG/JPEG, apply EXIF orientation once, record the oriented pixel dimensions, and render transparent pixels against white for the preview/OCR view. PPTX reads the presentation's relationship order, text runs including baseline metadata, table cells and raw merge attributes, hidden-slide state, and supported embedded-image previews. It does not render a full slide. Groups, inherited layout, drawings, charts, SmartArt, equations, notes, unsupported media, image cropping, and linked external content have explicit unresolved flags. No external relationship is fetched. `.ppt` and `.pptm` are rejected rather than treated as PPTX. See `docs/INGESTION_JOBS.md` for bounds and limitations.
+
+**Inspect a job snapshot.** Both export routes require a new output folder:
+
+```powershell
+python -m ingestion.jobs export JOB_ID output/ingestion/job-export-new
+python -m ingestion.job_workspace --jobs JOB_ID_A JOB_ID_B --out output/ingestion/job-view-new
+```
+
+The generated `index.html` is an offline, read-only workspace with saved/pending/failed units, previews, extraction flags, and a processing timeline. Its recovery commands operate on the live store separately; the page itself never starts jobs or uploads data. Regenerate into a new folder to inspect newer progress. Exported job JSON does not embed preview pixels; keep its snapshot folder with it. Existing generated outputs and originals are never overwritten. Browser visual/interaction acceptance is still pending under the previously recorded navigation restriction.
+
+**Reproduce the small format demonstration.** Use a new root directory:
+
+```powershell
+python -m ingestion.demo_jobs prepare output/ingestion/demo-new
+python -m ingestion.demo_jobs run output/ingestion/demo-new
+```
+
+The fixture builder needs the already documented test dependencies (ReportLab and Pillow). Its minimal OOXML packages are parser fixtures, not PowerPoint-rendered presentation deliverables. Preparation creates about 19 KB of original synthetic inputs; it never accesses Drive. The run deliberately stops after the first PDF checkpoint, resumes it, checks that its checksum/attempt count stayed unchanged, and packages three jobs. Pass `--image-ocr windows` to `prepare` to exercise the installed local Windows engine on the PNG. If the host blocks that adapter, the image unit is marked failed; retry that unit in an authorized environment instead of treating the failure as absent source content.
+
+Run all synthetic checks with the existing Python unittest command and:
+
+```powershell
+node --test ingestion/tests/review-store.test.cjs ingestion/tests/structure-view.test.cjs ingestion/tests/jobs-view.test.cjs
+```

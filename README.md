@@ -1,0 +1,38 @@
+# NCERT Learning Companion
+
+An offline study companion in development for Class 12 Physics, Chemistry, and Biology, targeting laptops and Android together. The intended study loop combines textbook lookup, cited excerpts, clearly labeled explanations, short-answer practice, tests, and revision.
+
+The current rebuild focuses on ingestion: preserving the source, exposing extraction failures, and reviewing content before it can become answer evidence. The student application and portable model runtime are not implemented yet. The older Flask/React/RAG prototype remains in the repository for comparison.
+
+## Implemented development tools
+
+- Bounded PDF inspection, local OCR experiments, and explicit source coordinates.
+- Source Studio: original-page comparison, correction overlays, revision history, import/export, and separate text-review states.
+- Structured table/visual-region candidates with missing cells, unverified topology, and source-linked figure/caption annotations.
+- Durable PDF, PNG/JPEG, and PPTX import jobs with unit checkpoints, pause/cancel, interruption recovery, and explicit retries.
+- Offline job snapshots showing saved, pending, and failed units, extraction flags, previews, and processing history.
+
+Every extracted unit remains unapproved for answers. RAG alone cannot guarantee correctness; source fidelity, authority, retrieval quality, and answer support require separate evaluation.
+
+## Run the ingestion lab
+
+Use Python 3.12 and the pinned dependencies in [ingestion/requirements-test.txt](ingestion/requirements-test.txt) for the full synthetic demo and tests. Windows OCR is optional and uses an installed Windows recognizer; no model or language pack is downloaded by the code.
+
+```powershell
+python -m unittest discover -s ingestion/tests -v
+node --test ingestion/tests/review-store.test.cjs ingestion/tests/structure-view.test.cjs ingestion/tests/jobs-view.test.cjs
+python -m ingestion.demo_jobs prepare output/ingestion/demo-new
+python -m ingestion.demo_jobs run output/ingestion/demo-new
+```
+
+Use a new output directory. Open the generated `workspace/index.html` manually in a browser. The demo uses about 19 KB of original synthetic inputs and does not access Drive. It deliberately pauses/resumes a PDF and keeps its completed checkpoint unchanged. OCR defaults to disabled, with missing image transcription clearly labeled; use `prepare ... --image-ocr windows` to exercise local image OCR.
+
+See the [ingestion guide](ingestion/README.md) for import, retry, source restaging, export, and snapshot commands. Generated source content, job databases, previews, and temporary files are ignored by Git. Private Drive material is not included in the repository.
+
+## Scope and current limits
+
+The adapters are bounded development tools, not full-book production ingestion. PPTX supports native text/table/media inspection but does not render complete slides; legacy PPT and macro-enabled PPTM are unsupported. Windows OCR is not an Android backend. Job units are not yet connected to the earlier correction workspace. Browser interaction/visual acceptance and physical-device benchmarks remain pending.
+
+The next integration is a common source/review contract and a validated content-pack boundary, followed by full-slide rendering, broader real/held-out format samples, portable runtime evaluation, and the student experience.
+
+Project records: [implementation plan](docs/IMPLEMENTATION_PLAN.md), [original audit](docs/PROJECT_REVIEW.md), [OCR findings](docs/INGESTION_OCR_COMPARISON.md), [correction workflow](docs/INGESTION_CORRECTION_WORKFLOW.md), [table/figure records](docs/INGESTION_STRUCTURES.md), and [durable jobs](docs/INGESTION_JOBS.md).

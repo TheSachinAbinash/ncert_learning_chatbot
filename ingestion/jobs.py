@@ -164,6 +164,7 @@ class JobStore:
             units = [dict(r) for r in connection.execute("SELECT number,state,attempts,error,sha256 FROM units WHERE job=? ORDER BY number", (job,))]
             return {"job_id": job, "source": json.loads(row["source"]), "document_id": "sha256:" + row["fingerprint"],
                     "format": row["kind"], "source_units": row["source_units"], "state": row["state"],
+                    "created_at":row["created"],"updated_at":row["updated"],
                     "request": row["request"], "error": row["error"], "units": units,
                     "eligible_for_answer_index": False}
 
@@ -300,6 +301,8 @@ class JobStore:
             with self.connection() as connection:
                 records = connection.execute("SELECT number,result,sha256 FROM units WHERE job=? AND state='succeeded' ORDER BY number", (job,)).fetchall()
                 assets = connection.execute("SELECT name,data,sha256 FROM assets WHERE job=? ORDER BY number,name", (job,)).fetchall()
+                event_count=connection.execute("SELECT count(*) FROM events WHERE job=?",(job,)).fetchone()[0]
+                events=[dict(e) for e in connection.execute("SELECT number,event,detail,time FROM events WHERE job=? ORDER BY id DESC LIMIT 1000",(job,))][::-1]
             for record in records:
                 if digest(record["result"].encode("utf-8")) != record["sha256"]:
                     raise InspectionError("Stored unit checksum failed.")
@@ -310,7 +313,8 @@ class JobStore:
             for asset in assets:
                 (output / asset["name"]).write_bytes(asset["data"])
             report = {**status, "schema_version":1, "kind":"ingestion_job_snapshot",
-                      "results":[json.loads(r["result"]) for r in records]}
+                      "results":[json.loads(r["result"]) for r in records],"events":events,
+                      "events_truncated":event_count>len(events)}
             (output / "job.json").write_text(encoded(report),encoding="utf-8")
             return report
 

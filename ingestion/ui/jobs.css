@@ -1,0 +1,16 @@
+.snapshot-note{font-size:11px;color:var(--muted);margin:-8px 0 24px;max-width:105ch}
+.page-list{flex-wrap:wrap}
+.job-details{padding:18px 25px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+.job-details p{overflow-wrap:anywhere}.job-details code{display:block;overflow:auto;white-space:pre-wrap;color:var(--ink);background:var(--green-soft);padding:12px;border-radius:6px}
+.preview-placeholder{display:grid;place-content:center;min-height:240px;padding:30px;border:1px dashed #b6c6b1;border-radius:8px;background:#fafcf6;font-size:12px;color:var(--muted);line-height:1.9}
+.preview-placeholder strong{font-size:17px;font-weight:500;color:var(--ink);margin-bottom:8px}
+.job-preview{display:block;width:100%;height:auto;max-height:620px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px;margin-bottom:12px}
+.unit-summary{font-size:11px;color:var(--muted);margin-bottom:14px;overflow-wrap:anywhere}
+.checkpoint-block{padding:15px 0;border-top:1px solid var(--line)}
+.checkpoint-block:first-child{border-top:0;padding-top:0}.checkpoint-block h4{font-size:11px;font-weight:600;letter-spacing:.4px;color:var(--muted);margin:0 0 9px}
+.checkpoint-block pre{font:12px/1.9 "Segoe UI",system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:12px;background:#fafcf6;border:1px solid var(--line);border-radius:6px;max-height:420px;overflow:auto}
+.checkpoint-block details{font-size:10px;color:var(--muted);margin-top:9px}.checkpoint-block details pre{font-size:10px}
+.checkpoint-table{border-collapse:collapse;width:100%;font-size:12px;background:#fff}.checkpoint-table caption{text-align:left;font-size:10px;color:var(--muted);padding:8px 0}.checkpoint-table td{border:1px solid var(--line);padding:10px;vertical-align:top;min-width:95px;white-space:pre-wrap}.checkpoint-table small{display:block;font-size:9px;color:var(--muted);margin-top:8px}
+.job-details summary{min-height:35px}.source-button small{overflow-wrap:anywhere}
+.job-timeline{padding-left:20px;max-height:320px;overflow:auto}.job-timeline li{padding:7px 0;border-bottom:1px solid var(--line)}.job-timeline strong{font-size:11px;color:var(--ink);font-weight:600;display:block}.job-timeline span{font-size:10px;overflow-wrap:anywhere}
+@media(max-width:700px){.job-details{padding:16px}.preview-placeholder{min-height:190px}.checkpoint-block pre{font-size:13px}.page-list button{min-height:44px}.snapshot-note{font-size:11px}.sidebar .source-button{min-width:170px}}
