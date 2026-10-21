@@ -52,7 +52,7 @@ class WorkspaceTests(unittest.TestCase):
                       "url": f"https://drive.google.com/file/d/{directory}/view",
                       "mime_type": "application/pdf", "parent_ids": ["fixture-subject"]}
             sources.append(source)
-            report = {"document_id": "sha256:fixture", "source": source,
+            report = {"document_id": "sha256:" + "a" * 64, "source": source,
                       "engine": {}, "limitations": [], "summary": {"source_pages": 2},
                       "pages": [{"page_number": 1, "preview": "page-001.jpg", "width_points": 100,
                                  "height_points": 100, "candidates": [],
@@ -74,6 +74,11 @@ class WorkspaceTests(unittest.TestCase):
         script = (self.root / "workbench.js").read_text(encoding="utf-8")
         self.assertTrue(set(re.findall(r"byId\('([^']+)'\)", script)).issubset(parsed.ids))
         self.assertNotIn("fetch(", script)
+        self.assertEqual(len(data["review_targets"]), 3)
+        self.assertEqual(data["review_targets"][0]["text"], "safe source")
+        self.assertTrue((self.root / "review-store.js").is_file())
+        self.assertIn('src="review-store.js"', html)
+        self.assertEqual(data["documents"][0]["pages"][0]["native"]["native_text"], "safe source")
         self.assertEqual(result["sampled_content_pages"], 3)
 
     def test_traversal_in_preview_is_rejected(self):

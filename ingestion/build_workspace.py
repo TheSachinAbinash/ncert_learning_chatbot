@@ -7,11 +7,12 @@ import re
 from pathlib import Path
 
 from .inspect_pdf import InspectionError, MIB, registered_source
+from .review import review_targets
 
 REPORTS = (("Chemistry", "chemistry"), ("Physics", "physics"), ("Biology", "biology-content"))
 
 
-def build_workspace(root, manifest_path=Path("ingestion/samples/drive_inventory.json")):
+def load_documents(root, manifest_path=Path("ingestion/samples/drive_inventory.json")):
     root = Path(root).resolve()
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     documents = []
@@ -42,13 +43,19 @@ def build_workspace(root, manifest_path=Path("ingestion/samples/drive_inventory.
         if subject == "Biology":
             report["discovery_note"] = "Sampling note: Biology content begins at PDF page 7. The cover and Hindi front matter were inspected separately and excluded from this content comparison. English OCR is not a valid Hindi transcription."
         documents.append(report)
-    payload = json.dumps({"documents": documents}, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e")
+    return documents
+
+
+def build_workspace(root, manifest_path=Path("ingestion/samples/drive_inventory.json")):
+    root = Path(root).resolve()
+    documents = load_documents(root, manifest_path)
+    payload = json.dumps({"documents": documents, "review_targets": review_targets(documents)}, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e")
     templates = Path(__file__).with_name("ui")
     html = (templates / "index.html").read_text(encoding="utf-8")
     if html.count("__INSPECTION_DATA__") != 1:
         raise InspectionError("Workspace template data slot is ambiguous.")
     (root / "index.html").write_text(html.replace("__INSPECTION_DATA__", payload), encoding="utf-8")
-    for name in ("workbench.css", "workbench.js"):
+    for name in ("workbench.css", "review-store.js", "workbench.js"):
         (root / name).write_text((templates / name).read_text(encoding="utf-8"), encoding="utf-8")
     total = sum(p.stat().st_size for p in root.rglob("*") if p.is_file())
     if total > 8 * MIB:

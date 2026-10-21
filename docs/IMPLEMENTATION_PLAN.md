@@ -6,6 +6,8 @@ Updated priorities from the project owner: ingestion is the primary engineering 
 
 Performance numbers below are proposed acceptance targets, not measured results. Model choices are candidates to benchmark, not claims that a model already meets this application's accuracy requirements. Research reflects primary documentation checked on the date above.
 
+Implementation progress, 21 October: the native inspection baseline, sampled local OCR comparison, and source-bound correction workflow are implemented in `ingestion/`. See `INGESTION_BASELINE.md`, `INGESTION_OCR_COMPARISON.md`, and `INGESTION_CORRECTION_WORKFLOW.md` for measured scope and limits. The current workspace covers six sampled pages, not complete books; no answer evidence is approved. Browser acceptance, portable OCR, structured scientific content, image/presentation adapters, and device feasibility remain outstanding.
+
 **1. Define the product promise precisely.** The student should be able to install the app, obtain a model and selected textbook packs, disconnect from the internet, and complete an entire study session. Search, citations, original figures, saved notes, tests, and revision must continue working without a remote service. Generative explanations must run on the student's device on supported hardware.
 
 The app offers two visibly distinct answer modes:

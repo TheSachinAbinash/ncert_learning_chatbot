@@ -6,6 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file:; base-uri 'none'; form-action 'none'; connect-src 'none'">
   <title>Source Studio · NCERT Learning Companion</title>
   <link rel="stylesheet" href="workbench.css">
+  <script defer src="review-store.js"></script>
   <script defer src="workbench.js"></script>
 </head>
 <body>
@@ -17,11 +18,12 @@
       <div class="collection"><span class="folder-icon" aria-hidden="true">▱</span><div>ingestion-engine<small>Google Drive · read only</small></div></div>
       <div id="sources" class="sources"></div>
       <div class="sidebar-note"><span class="status-dot"></span> Local processing<p>Originals stay in Drive. This workspace contains selected previews and extraction candidates.</p></div>
-      <div class="sidebar-footer">Experiment 02<span>OCR & layout recovery</span></div>
+      <div class="sidebar-footer">Experiment 03<span>Corrections & text review</span></div>
     </aside>
     <main id="workspace" tabindex="-1">
       <header class="topbar"><div class="breadcrumb">Ingestion lab <span>/</span> Source review</div><span class="stage-label">DEVELOPMENT PREVIEW</span></header>
-      <section class="intro"><div><div class="eyebrow">GOOD ANSWERS START HERE</div><h1>Make every page count.</h1><p>Compare what was recovered with what the source actually says.</p></div><button id="export-notes" class="button secondary">Export review notes <span aria-hidden="true">↗</span></button></section>
+      <section class="intro"><div><div class="eyebrow">GOOD ANSWERS START HERE</div><h1>Make every page count.</h1><p>Compare, correct, and keep a trace of every decision.</p></div><div class="transfer-actions"><button id="import-reviews" class="button secondary">Import corrections</button><button id="export-reviews" class="button primary">Export corrections <span aria-hidden="true">↗</span></button><input id="review-file" type="file" accept=".json,application/json" hidden></div></section>
+      <p id="transfer-status" class="transfer-status" role="status">Corrections stay on this device. Export a copy to keep your work.</p>
       <div class="summary-strip"><div><strong id="sample-total">—</strong><span>pages sampled</span></div><div><strong id="source-total">—</strong><span>source documents</span></div><div><strong>0</strong><span>approved for answers</span></div><div class="gate-message"><span class="status-dot amber"></span> Review before indexing</div></div>
       <div id="discovery-note" class="discovery-note" hidden></div>
       <section class="review-card">
@@ -29,13 +31,25 @@
         <div class="page-toolbar"><div id="page-list" class="page-list" aria-label="Sampled source pages"></div><span id="sample-description"></span></div>
         <div class="review-panes">
           <section class="source-pane" aria-label="Original page viewer"><div class="pane-heading"><h3>Original source</h3><a id="open-preview" target="_blank" rel="noopener noreferrer">Enlarge ↗</a></div><div class="page-stage"><img id="source-image" alt=""><svg id="source-overlay" aria-hidden="true"></svg></div><p id="source-location" class="source-location"></p></section>
-          <section class="candidate-pane" aria-label="Extraction comparison"><div class="pane-heading"><h3>Recovered content</h3><span class="unverified-label">UNVERIFIED</span></div><div class="mode-tabs" role="group" aria-label="Extraction method"><button data-mode="native">Native text</button><button data-mode="full_page">Page OCR</button><button data-mode="raster_region">Region OCR</button><button data-mode="grid_cell">Table cells</button></div><p id="method-description" class="method-description"></p><div id="candidate-list" class="candidate-list" aria-label="Candidate selection"></div><div id="candidate-flags" class="candidate-flags"></div><div id="recovered-content" class="recovered-content"></div><div class="evidence-note"><span aria-hidden="true">◌</span><p>Recovered text is a candidate, not textbook evidence. Chemical structures, equations, and table relationships still need verification.</p></div></section>
+          <section class="candidate-pane" aria-label="Extraction comparison"><div class="pane-heading"><h3>Recovered content</h3><span class="unverified-label">RAW EXTRACTION</span></div><div class="mode-tabs" role="group" aria-label="Extraction method"><button data-mode="native">Native text</button><button data-mode="full_page">Page OCR</button><button data-mode="raster_region">Region OCR</button><button data-mode="grid_cell">Table cells</button></div><p id="method-description" class="method-description"></p><div id="candidate-list" class="candidate-list" aria-label="Candidate selection"></div><div id="candidate-flags" class="candidate-flags"></div><div id="recovered-content" class="recovered-content" tabindex="0" aria-label="Original extracted text"></div>
+            <section id="correction-panel" class="correction-panel" aria-label="Region correction">
+              <div class="correction-heading"><h3>Refine this region</h3><span id="region-state" class="review-pill">Unreviewed</span></div>
+              <p id="region-identity" class="region-identity"></p>
+              <label for="corrected-text">Working transcription</label><textarea id="corrected-text" rows="6" maxlength="20000" spellcheck="false" aria-describedby="transcription-help"></textarea>
+              <p id="transcription-help" class="field-help">Transcribe only what is visible in the highlighted region. Leave explanations and guesses out of this field. Raw extraction above stays unchanged.</p>
+              <div class="review-fields"><div><label for="reviewer-name">Reviewer</label><input id="reviewer-name" maxlength="80" autocomplete="name" placeholder="Your name"></div><div><label for="review-reason">Review note / exclusion reason</label><textarea id="review-reason" rows="2" maxlength="2000" placeholder="Missing notation, unclear source, or what changed…"></textarea></div></div>
+              <fieldset class="verification-checks"><legend>Before marking text verified</legend><label><input id="check-source" type="checkbox"> I compared this transcription with the source image.</label><label><input id="check-complete" type="checkbox"> It preserves all visible text and notation in this region.</label><p>This verifies transcription only. Table relationships, diagram meaning, curriculum authority, and answer eligibility remain unapproved.</p></fieldset>
+              <div class="review-actions"><button id="save-correction" class="button secondary">Save correction</button><button id="verify-text" class="button primary">Verify text</button><button id="flag-correction" class="text-button">Needs correction</button><button id="exclude-region" class="text-button">Exclude region</button><button id="discard-draft" class="text-button">Discard unsaved edits</button></div>
+              <p id="correction-status" class="field-help" role="status"></p>
+              <details class="revision-history"><summary id="history-label">Revision history</summary><ol id="revision-list"></ol></details>
+            </section>
+            <div class="evidence-note"><span aria-hidden="true">◌</span><p>Text review does not approve this page for answers. Chemical structures, equations, and table relationships need separate verification.</p></div></section>
         </div>
-        <section class="notes-section"><div><h3>What needs attention?</h3><p>Capture a correction or a question for this source page.</p></div><div class="notes-editor"><label class="sr-only" for="review-note">Review note</label><textarea id="review-note" rows="2" maxlength="2000" placeholder="For example: the triple bond is missing in this cell…"></textarea><div class="note-actions"><p id="note-status" role="status">Notes stay in this browser. Saving is not ingestion approval.</p><button id="save-note" class="button primary">Save note</button></div></div></section>
+        <section class="notes-section"><div><h3>Page notes</h3><p>Capture questions that span more than one region.</p><button id="export-notes" class="text-button">Export page notes ↗</button></div><div class="notes-editor"><label class="sr-only" for="review-note">Review note</label><textarea id="review-note" rows="2" maxlength="2000" placeholder="For example: the triple bond is missing in this cell…"></textarea><div class="note-actions"><p id="note-status" role="status">Notes stay in this browser. Saving is not ingestion approval.</p><button id="save-note" class="button primary">Save note</button></div></div></section>
       </section>
       <section id="evaluation" class="evaluation" hidden></section>
       <details class="diagnostics"><summary>Experiment details & limitations</summary><div id="diagnostics-content"></div></details>
-      <footer>Source Studio is the first review-workspace direction. Import jobs, OCR corrections, and approval workflows are still in development.</footer>
+      <footer>Local review preview · Corrections preserve extraction history. Source authority and scientific structure checks are required before answer indexing.</footer>
     </main>
   </div>
   <script type="application/json" id="inspection-data">__INSPECTION_DATA__</script>

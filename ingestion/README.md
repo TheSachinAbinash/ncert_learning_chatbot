@@ -12,7 +12,7 @@ Add `--renderer C:/path/to/pdftoppm.exe` to include original-page JPEGs for page
 
 Outputs are `inspection.json`, a self-contained `index.html`, and at most four 1100-pixel page previews. Reports include source hash, extractor versions, page accounting, both native extraction results, words/characters with coordinates, image-region rectangles, candidate tables, and review flags. Original text is never lowercased or stripped of subject names. Every page remains unapproved, including apparently readable pages. Table candidates and word ordering are unverified, and image regions must not be treated as transcribed chemistry knowledge.
 
-The generated files and source cache are ignored by git to avoid distributing source content accidentally. Small render previews are retained locally for review; temporary source originals should be removed after an experiment. The code itself never deletes user files. Document-level hard time/memory limits, OCR, layout reconstruction, correction overlays, resumable jobs, images, and presentations remain subsequent work.
+The generated files and source cache are ignored by git to avoid distributing source content accidentally. Small render previews are retained locally for review; temporary source originals should be removed after an experiment. The code itself never deletes user files. Document-level hard time/memory limits, general layout reconstruction, resumable jobs, images, and presentations remain subsequent work.
 
 Run meaningful synthetic checks without private PDFs or network access:
 
@@ -38,10 +38,25 @@ The experiment accepts at most two pages per source, 96 OCR candidates across th
 python -m ingestion.build_workspace output/ingestion/phase2
 ```
 
-Open `output/ingestion/phase2/index.html` directly in a browser. No server, CDN, or runtime network request is needed. The workspace includes source selection, method tabs, crop highlights, Chemistry diagnostic checks, page-specific draft notes, local saving, and JSON note export. Saving a note is never an ingestion approval. Notes are browser-local; export them for portability. UI behavior and visual layout still require a browser acceptance pass: automated Browser Use rejected local-file navigation during development, so only packaging/data-contract checks and JavaScript syntax checks were completed.
+Open `output/ingestion/phase2/index.html` directly in a browser. No server, CDN, or runtime network request is needed. The workspace includes source selection, method tabs, crop highlights, Chemistry diagnostic checks, page-specific draft notes, local saving, and JSON note export. Region corrections and review decisions are described below. Saving a note is never an ingestion approval. Notes are browser-local; export them for portability. UI behavior and visual layout still require a browser acceptance pass: automated Browser Use rejected local-file navigation during development, so only packaging/data-contract checks and JavaScript syntax checks were completed.
 
 The three main experiments cover Chemistry PDF pages 2/4, Physics pages 2/3, and Biology pages 7/9. Biology's preliminary cover/Hindi-front-matter sample is retained separately and excluded from the main content comparison. OCR language selection and front-matter detection must become explicit import steps; neither is automatically solved yet.
 
 See `docs/INGESTION_OCR_COMPARISON.md` for results and limitations. Native parser, OCR, and workspace checks run together with the unittest command above; they use synthetic fixtures and mocked OCR, not private documents or network access.
+
+**Correction overlays and text review.** The same workspace now provides an editable transcription below the unchanged raw extraction. Save a correction, flag a problem, exclude a region with a reason, or explicitly verify its text after comparing the source. Verification needs a reviewer and both source checks. Editing the transcription, review note, or reviewer clears those checks. Saved revisions remain available in the history; unsaved region drafts survive navigation within the open tab. Page notes remain separate.
+
+Export corrections before moving browser/device, rebuilding into a different directory, or clearing browser data. Local-file browser storage behavior varies; if saving fails or an incompatible cache is found, the UI keeps new decisions in memory, preserves the previous cache, and asks you to export. Export includes **saved decisions only**, not unsaved drafts or page notes. Import validates the entire file before merging; divergent histories, stale extractions, unknown sources, and invalid states leave local decisions unchanged. Imports can extend an identical history but cannot silently roll it back. No automatic multi-tab synchronization is implemented; use one review tab per workspace.
+
+The schema binds each revision chain to a source SHA-256, page, region, original-text hash, and geometry/method fingerprint. Raw `recovery.json` and source previews never change. Reviewer names are self-reported, and the local JSON is unsigned; this is a review audit trail, not authenticated proof of correctness. `verified_text` never sets `eligible_for_answer_index` to true. Scientific structure, source authority, page readiness, and indexing are separate future gates.
+
+Validate an exported correction file against the registered measured reports:
+
+```powershell
+python -m ingestion.review path/to/source-studio-corrections.json --workspace output/ingestion/phase2
+node --test ingestion/tests/review-store.test.cjs
+```
+
+The validator is read-only. It accepts only the known schema, at most 2 MiB, 250 region records, 50 revisions per region, 20,000 characters per transcription, 2,000 per reason, and 80 per reviewer. It checks every revision, not just the latest. It does not promote any record into an answer index. See `docs/INGESTION_CORRECTION_WORKFLOW.md` for the phase-three result and manual acceptance checklist.
 
 Baseline documentation: [pdfplumber](https://github.com/jsvine/pdfplumber), [pypdf text-extraction limitations](https://pypdf.readthedocs.io/en/stable/user/extract-text.html).

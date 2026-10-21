@@ -11,6 +11,66 @@
   const storageKey = 'ncert.source-studio.review-notes.v1';
   try { notes = JSON.parse(localStorage.getItem(storageKey) || '{}'); if (!notes || typeof notes !== 'object' || Array.isArray(notes)) notes = {}; } catch (_) { notes = {}; }
   const noteKey = () => `${doc.document_id}:${page.page_number}`;
+  const store = globalThis.ReviewStore;
+  const targets = data.review_targets;
+  const targetIndex = new Map(targets.map(t => [store.key(t), t]));
+  const reviewStorageKey = 'ncert.source-studio.corrections.v1:' + data.documents.map(d => d.document_id).sort().join('|');
+  const correctionDrafts = new Map();
+  const stateLabels = {needs_correction:'Needs correction',corrected_pending_review:'Awaiting text review',verified_text:'Text verified',excluded:'Excluded'};
+  let reviews = store.empty(), persistentReviews = true;
+  try { const saved = localStorage.getItem(reviewStorageKey); if(saved) reviews = store.validate(JSON.parse(saved), targets); }
+  catch (_) { persistentReviews = false; byId('transfer-status').textContent='Stored corrections could not be loaded for this extraction. They remain untouched. New work stays in memory; export it before closing.'; }
+  function activeTarget() {
+    const candidate = mode === 'native' ? {id:'native'} : candidates()[selected];
+    return candidate ? targetIndex.get(store.key({source_id:doc.source.id,document_id:doc.document_id,page_number:page.page_number,region_id:candidate.id})) : null;
+  }
+  function savedRecord(target) { return reviews.records.find(r=>store.key(r)===store.key(target)); }
+  function persistReviews() {
+    if(!persistentReviews) return false;
+    try { localStorage.setItem(reviewStorageKey, JSON.stringify(reviews)); return true; }
+    catch (_) { persistentReviews=false; return false; }
+  }
+  function download(payload, filename) {
+    const url=URL.createObjectURL(new Blob([JSON.stringify(payload)],{type:'application/json'}));
+    const a=make('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  function currentDraft() {
+    return {text:byId('corrected-text').value,reason:byId('review-reason').value,reviewer:byId('reviewer-name').value,
+      checks:{compared_with_source:byId('check-source').checked,text_complete_for_region:byId('check-complete').checked}};
+  }
+  function renderCorrection() {
+    const target=activeTarget(), panel=byId('correction-panel');panel.hidden=!target;if(!target)return;
+    const record=savedRecord(target), latest=record?.revisions.at(-1), draft=correctionDrafts.get(store.key(target));
+    const value=draft || latest || {text:target.text,reason:'',reviewer:byId('reviewer-name').value,checks:{compared_with_source:false,text_complete_for_region:false}};
+    byId('corrected-text').value=value.text;byId('review-reason').value=value.reason;byId('reviewer-name').value=value.reviewer;
+    byId('check-source').checked=value.checks.compared_with_source;byId('check-complete').checked=value.checks.text_complete_for_region;
+    byId('region-state').textContent=draft?'Unsaved edits':stateLabels[latest?.state] || 'Unreviewed';
+    byId('region-state').dataset.state=draft?'draft':latest?.state || 'unreviewed';
+    byId('region-identity').textContent=`PDF page ${target.page_number} · ${target.region_id} · ${target.method.replaceAll('_',' ')}`;
+    byId('verify-text').disabled=!target.reviewable;byId('discard-draft').disabled=!draft;
+    byId('correction-status').textContent=draft?'Unsaved edits stay available as you switch regions. Save them before exporting or closing.':latest?`Revision ${latest.revision} · ${latest.reviewer} · ${new Date(latest.updated_at).toLocaleString()}. Answer eligibility unchanged.`:'No review decision saved for this region.';
+    byId('history-label').textContent=`Revision history (${record?.revisions.length || 0})`;
+    const history=byId('revision-list');history.replaceChildren();
+    [...(record?.revisions || [])].reverse().forEach(revision=>{const item=make('li');item.append(make('strong',`Revision ${revision.revision} · ${stateLabels[revision.state]}`),make('p',`${revision.reviewer} · ${new Date(revision.updated_at).toLocaleString()}`));if(revision.reason)item.append(make('p',revision.reason));const details=make('details');details.append(make('summary','View transcription'),make('pre',revision.text));item.append(details);history.append(item);});
+  }
+  function editCorrection(invalidateChecks) {
+    const target=activeTarget();if(!target)return;
+    if(invalidateChecks){byId('check-source').checked=false;byId('check-complete').checked=false;}
+    correctionDrafts.set(store.key(target),currentDraft());
+    byId('region-state').textContent='Unsaved edits';byId('region-state').dataset.state='draft';byId('discard-draft').disabled=false;
+    byId('correction-status').textContent='Unsaved changes. Editing clears source verification; save and review the new revision.';
+  }
+  function saveReview(state) {
+    const target=activeTarget();if(!target)return;
+    const draft=currentDraft();
+    if(state!=='verified_text')draft.checks={compared_with_source:false,text_complete_for_region:false};
+    try {
+      reviews=store.append(reviews,target,{...draft,state,updated_at:new Date().toISOString()},targets);
+      correctionDrafts.delete(store.key(target));const persisted=persistReviews();renderCorrection();
+      byId('correction-status').textContent=persisted?'Saved on this device. Raw extraction is unchanged; no answer evidence approved.':'Saved in memory only. Browser storage is unavailable or held an incompatible copy. Export corrections before closing.';
+      byId('transfer-status').textContent=`${reviews.records.length} regions with saved decisions. ${persistentReviews?'Export a backup to keep your review portable.':'Memory only: export your corrections before closing.'}`;
+    }catch(error){byId('correction-status').textContent=error.message;}
+  }
   function setSourceLink(anchor, url) { const target = new URL(url); if(target.protocol !== 'https:' || target.hostname !== 'drive.google.com') throw new Error('Unexpected source destination'); anchor.href = target.href; }
   function candidates() { return mode === 'native' ? [] : page.candidates.filter(c => c.method === mode); }
   function highlight(box) {
@@ -26,14 +86,14 @@
     const options=candidates(); selected=Math.max(0,Math.min(selected,options.length-1));
     byId('candidate-list').replaceChildren(); byId('candidate-flags').replaceChildren();
     let text='', flags=[], box=null;
-    if(mode==='native') { text=page.native.native_text || ''; flags=page.native.flags; }
+    if(mode==='native') { text=page.native.native_text || ''; flags=page.native.flags; box=[0,0,page.width_points,page.height_points]; }
     else if(options.length) {
       options.forEach((c,i)=>{ const cell=c.cell; const label=cell ? `R${cell.row+1} · C${cell.column+1}${cell.grid_id.includes('part-1')?' · II':''}` : `${mode==='full_page'?'Page':'Region'} ${i+1}`; const b=make('button',label); b.setAttribute('aria-pressed',String(i===selected)); b.title=c.id; b.onclick=()=>{selected=i; renderContent();}; byId('candidate-list').append(b); });
       const chosen=options[selected]; text=chosen.status==='failed'?`OCR failed: ${chosen.error}`:chosen.text; flags=chosen.flags || []; box=chosen.bbox;
     } else { text='No candidates for this extraction method on the selected page.'; flags=['No automatic fallback or approval']; }
     flags.slice(0,8).forEach(f=>byId('candidate-flags').append(make('span',f.replaceAll('_',' '),'flag')));
     byId('recovered-content').textContent=text; highlight(box);
-    renderEvaluation();
+    renderEvaluation();renderCorrection();
   }
   function renderEvaluation() {
     const area=byId('evaluation'); area.replaceChildren(); area.hidden=!doc.evaluation;
@@ -67,7 +127,28 @@
     delete drafts[noteKey()];
     try{localStorage.setItem(storageKey,JSON.stringify(notes));byId('note-status').textContent='Saved in this browser. No answer evidence was approved.';}catch(_){byId('note-status').textContent='Browser storage unavailable. Export notes to keep this review.';}
   };
-  byId('export-notes').onclick=()=>{const payload={schema_version:1,kind:'review_notes_only',notes:Object.values(notes)};const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));const a=make('a');a.href=url;a.download='source-studio-review-notes.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+  byId('export-notes').onclick=()=>download({schema_version:1,kind:'review_notes_only',notes:Object.values(notes)},'source-studio-review-notes.json');
+  ['corrected-text','review-reason','reviewer-name'].forEach(id=>byId(id).oninput=()=>editCorrection(true));
+  ['check-source','check-complete'].forEach(id=>byId(id).onchange=()=>editCorrection(false));
+  byId('save-correction').onclick=()=>saveReview('corrected_pending_review');
+  byId('verify-text').onclick=()=>saveReview('verified_text');
+  byId('flag-correction').onclick=()=>saveReview('needs_correction');
+  byId('exclude-region').onclick=()=>saveReview('excluded');
+  byId('discard-draft').onclick=()=>{const target=activeTarget();if(target)correctionDrafts.delete(store.key(target));renderCorrection();};
+  byId('export-reviews').onclick=()=>{download(reviews,'source-studio-corrections.json');byId('transfer-status').textContent=`Export requested for ${reviews.records.length} saved region decisions. ${correctionDrafts.size?'Unsaved edits are not included; save them before exporting.':'Keep the JSON file as your portable review copy.'}`;};
+  byId('import-reviews').onclick=()=>byId('review-file').click();
+  byId('review-file').onchange=async()=>{
+    const file=byId('review-file').files[0];if(!file)return;
+    try{
+      if(file.size>store.MAX_BYTES)throw new Error('Review file exceeds 2 MiB.');
+      const incoming=JSON.parse(await file.text());
+      // Merge is atomic: validation or conflicting histories leave every local record untouched.
+      reviews=store.merge(reviews,incoming,targets);const persisted=persistReviews();renderCorrection();
+      byId('transfer-status').textContent=`Imported and checked ${incoming.records.length} region records. ${persisted?'Saved on this device.':'Memory only: export before closing.'} Unsaved drafts are preserved. No answer evidence approved.`;
+    }catch(error){byId('transfer-status').textContent=`Import rejected; local corrections unchanged. ${error.message}`;}
+    finally{byId('review-file').value='';}
+  };
+  window.addEventListener('beforeunload',event=>{if(correctionDrafts.size || Object.keys(drafts).length || (!persistentReviews && reviews.records.length)){event.preventDefault();event.returnValue='';}});
   byId('sample-total').textContent=data.documents.reduce((sum,d)=>sum+d.pages.length,0);byId('source-total').textContent=data.documents.length;
   renderDocument();
 })();
