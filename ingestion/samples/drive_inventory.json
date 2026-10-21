@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "inventory_date": "2026-10-20",
+  "scope": {
+    "root_folder_id": "12mP9bwsY-3LrpjukuZQkLLxsepkj0EaZ",
+    "root_folder_url": "https://drive.google.com/drive/folders/12mP9bwsY-3LrpjukuZQkLLxsepkj0EaZ",
+    "recursive_access_policy": "Only this root and verified descendant folders; do not follow shortcuts outside this subtree.",
+    "remote_write_policy": "Read only"
+  },
+  "original_files_downloaded": 3,
+  "subjects": [
+    {
+      "name": "Biology",
+      "id": "14RCCkWi9qKlYOKa5pU2H_N5jORak6RGl",
+      "files": [
+        {
+          "id": "19KjIS50riDCPdjgjRBifsFb9T0-BIv-Y",
+          "name": "Supplementary Material Biology  2019 Revised.pdf",
+          "url": "https://drive.google.com/file/d/19KjIS50riDCPdjgjRBifsFb9T0-BIv-Y/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 6573576,
+          "parent_ids": [
+            "14RCCkWi9qKlYOKa5pU2H_N5jORak6RGl"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": true,
+          "inspection_status": "sampled_local_ocr_comparison_needs_review",
+          "original_retained_locally": false,
+          "sha256": "2b8e0238ea647cac73a34f337d6d37872b2e248759c5accfbaf12368b2b8530f",
+          "sampled_pdf_pages": [
+            7,
+            9
+          ]
+        },
+        {
+          "id": "18I1OdVoQtewPft7zNLm4PJBuJ4ktylbz",
+          "name": "Biology Handbook Class 11 .pdf",
+          "url": "https://drive.google.com/file/d/18I1OdVoQtewPft7zNLm4PJBuJ4ktylbz/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 81459028,
+          "parent_ids": [
+            "14RCCkWi9qKlYOKa5pU2H_N5jORak6RGl"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        }
+      ]
+    },
+    {
+      "name": "Chemistry",
+      "id": "1yp1aeM7sh5AXG-LJ0E-VCAoIQCnq692U",
+      "files": [
+        {
+          "id": "1-H8BGJ_Esy7PLSTNY07y0KxTrlOeWCiQ",
+          "name": "Chemistry Guide.pdf",
+          "url": "https://drive.google.com/file/d/1-H8BGJ_Esy7PLSTNY07y0KxTrlOeWCiQ/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 91256269,
+          "parent_ids": [
+            "1yp1aeM7sh5AXG-LJ0E-VCAoIQCnq692U"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "1UBQCiXCgaOeZ8IHl7lefquBjCPUrerJY",
+          "name": "GRADE-11-CHEMISTRY-IUPAC.docx.pdf",
+          "url": "https://drive.google.com/file/d/1UBQCiXCgaOeZ8IHl7lefquBjCPUrerJY/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 1373670,
+          "parent_ids": [
+            "1yp1aeM7sh5AXG-LJ0E-VCAoIQCnq692U"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": true,
+          "inspection_status": "sampled_local_ocr_comparison_needs_review",
+          "original_retained_locally": false,
+          "sha256": "5b39bf0eecb34604837499016258985d4d327298b598d143e91fda925c216c7d",
+          "sampled_pdf_pages": [
+            2,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Physics",
+      "id": "1OA2f5k4uWr6cyAbyGfVkVi4PuMFt_FDX",
+      "files": [
+        {
+          "id": "1pM7CF_3A8q3bD0QOwb1G8q8-MfW3X5Kj",
+          "name": "Physics Practicals.pdf",
+          "url": "https://drive.google.com/file/d/1pM7CF_3A8q3bD0QOwb1G8q8-MfW3X5Kj/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 5357413,
+          "parent_ids": [
+            "1OA2f5k4uWr6cyAbyGfVkVi4PuMFt_FDX"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "1brwLT-eOvyLMK5aslqyolhTDi20j4ZnB",
+          "name": "Physics Derivations (1) (1) (1).pdf",
+          "url": "https://drive.google.com/file/d/1brwLT-eOvyLMK5aslqyolhTDi20j4ZnB/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 2500957,
+          "parent_ids": [
+            "1OA2f5k4uWr6cyAbyGfVkVi4PuMFt_FDX"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": true,
+          "inspection_status": "sampled_local_ocr_comparison_needs_review",
+          "original_retained_locally": false,
+          "sha256": "655eae5654a59969294b29ddef68a903a53f00e64df4b5853c6108a7b5c6a447",
+          "sampled_pdf_pages": [
+            2,
+            3
+          ]
+        }
+      ]
+    }
+  ],
+  "total_files": 6,
+  "total_source_bytes": 188520913,
+  "format_coverage": {
+    "pdf": true,
+    "image": false,
+    "ppt": false,
+    "pptx": false
+  },
+  "limitations": [
+    "Three source PDFs have sampled local OCR/native comparisons; no source is approved for textbook answers.",
+    "Connector readable text is a preliminary inspection aid, not a validated ingestion output.",
+    "Class and edition must be confirmed from document originals.",
+    "Inventory is a point-in-time listing; newly uploaded files require a scoped refresh."
+  ],
+  "inventory_verification": {
+    "method": "Direct folder fetches for all three subjects; Physics parent IDs independently verified through file metadata.",
+    "search_discrepancy": "Parent-filtered search returned zero Physics results despite direct folder listing returning two PDFs. Search results are not authoritative for corpus completeness."
+  },
+  "local_originals_retained": 0,
+  "original_files_downloaded_semantics": "Unique Drive source files ever temporarily staged; repeated transfers are not counted twice."
+}

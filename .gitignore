@@ -1,3 +1,7 @@
 textbook_db_all/
 venv/
 dataset/
+__pycache__/
+*.py[cod]
+tmp/
+output/ingestion/

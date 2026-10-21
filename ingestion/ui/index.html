@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+  <title>Source Studio · NCERT Learning Companion</title>
+  <link rel="stylesheet" href="workbench.css">
+  <script defer src="workbench.js"></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">Skip to workspace</a>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Source navigation">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">n.</span><div>Learning Companion<small>SOURCE STUDIO</small></div></div>
+      <div class="collection-title">YOUR COLLECTION</div>
+      <div class="collection"><span class="folder-icon" aria-hidden="true">▱</span><div>ingestion-engine<small>Google Drive · read only</small></div></div>
+      <div id="sources" class="sources"></div>
+      <div class="sidebar-note"><span class="status-dot"></span> Local processing<p>Originals stay in Drive. This workspace contains selected previews and extraction candidates.</p></div>
+      <div class="sidebar-footer">Experiment 02<span>OCR & layout recovery</span></div>
+    </aside>
+    <main id="workspace" tabindex="-1">
+      <header class="topbar"><div class="breadcrumb">Ingestion lab <span>/</span> Source review</div><span class="stage-label">DEVELOPMENT PREVIEW</span></header>
+      <section class="intro"><div><div class="eyebrow">GOOD ANSWERS START HERE</div><h1>Make every page count.</h1><p>Compare what was recovered with what the source actually says.</p></div><button id="export-notes" class="button secondary">Export review notes <span aria-hidden="true">↗</span></button></section>
+      <div class="summary-strip"><div><strong id="sample-total">—</strong><span>pages sampled</span></div><div><strong id="source-total">—</strong><span>source documents</span></div><div><strong>0</strong><span>approved for answers</span></div><div class="gate-message"><span class="status-dot amber"></span> Review before indexing</div></div>
+      <div id="discovery-note" class="discovery-note" hidden></div>
+      <section class="review-card">
+        <div class="document-heading"><div><div id="subject-label" class="eyebrow"></div><h2 id="document-title"></h2><a id="drive-source" target="_blank" rel="noopener noreferrer">View original in Drive ↗</a></div><span class="review-pill">Needs review</span></div>
+        <div class="page-toolbar"><div id="page-list" class="page-list" aria-label="Sampled source pages"></div><span id="sample-description"></span></div>
+        <div class="review-panes">
+          <section class="source-pane" aria-label="Original page viewer"><div class="pane-heading"><h3>Original source</h3><a id="open-preview" target="_blank" rel="noopener noreferrer">Enlarge ↗</a></div><div class="page-stage"><img id="source-image" alt=""><svg id="source-overlay" aria-hidden="true"></svg></div><p id="source-location" class="source-location"></p></section>
+          <section class="candidate-pane" aria-label="Extraction comparison"><div class="pane-heading"><h3>Recovered content</h3><span class="unverified-label">UNVERIFIED</span></div><div class="mode-tabs" role="group" aria-label="Extraction method"><button data-mode="native">Native text</button><button data-mode="full_page">Page OCR</button><button data-mode="raster_region">Region OCR</button><button data-mode="grid_cell">Table cells</button></div><p id="method-description" class="method-description"></p><div id="candidate-list" class="candidate-list" aria-label="Candidate selection"></div><div id="candidate-flags" class="candidate-flags"></div><div id="recovered-content" class="recovered-content"></div><div class="evidence-note"><span aria-hidden="true">◌</span><p>Recovered text is a candidate, not textbook evidence. Chemical structures, equations, and table relationships still need verification.</p></div></section>
+        </div>
+        <section class="notes-section"><div><h3>What needs attention?</h3><p>Capture a correction or a question for this source page.</p></div><div class="notes-editor"><label class="sr-only" for="review-note">Review note</label><textarea id="review-note" rows="2" maxlength="2000" placeholder="For example: the triple bond is missing in this cell…"></textarea><div class="note-actions"><p id="note-status" role="status">Notes stay in this browser. Saving is not ingestion approval.</p><button id="save-note" class="button primary">Save note</button></div></div></section>
+      </section>
+      <section id="evaluation" class="evaluation" hidden></section>
+      <details class="diagnostics"><summary>Experiment details & limitations</summary><div id="diagnostics-content"></div></details>
+      <footer>Source Studio is the first review-workspace direction. Import jobs, OCR corrections, and approval workflows are still in development.</footer>
+    </main>
+  </div>
+  <script type="application/json" id="inspection-data">__INSPECTION_DATA__</script>
+</body>
+</html>

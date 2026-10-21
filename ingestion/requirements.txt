@@ -1,0 +1,3 @@
+# Baseline only: no model, OCR engine, or new environment needed in Codex.
+pdfplumber==0.11.9
+pypdf==6.10.0

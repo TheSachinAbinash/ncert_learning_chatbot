@@ -1,0 +1,5 @@
+-r requirements.txt
+Pillow==12.3.0
+pypdfium2==5.14.0
+# Windows OCR uses an installed en-US language pack through windows_ocr.ps1.
+# No model weights or new language packs are downloaded by this pipeline.
