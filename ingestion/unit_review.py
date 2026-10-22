@@ -39,6 +39,8 @@ def normalized(bounds,width=1,height=1):
 
 def build_bundle(snapshots,renderings=None):
     renderings=renderings or {}
+    require(isinstance(renderings,dict),"Invalid source rendering map.")
+    used_renderings=set()
     bundle={"schema_version":1,"kind":"job_source_review_bundle","units":[],"targets":[],"eligible_for_answer_index":False}
     seen=set()
     for job in snapshots:
@@ -68,8 +70,14 @@ def build_bundle(snapshots,renderings=None):
                 page.update(preview=f"{job['job_id']}/{raw['preview']}",preview_sha256=assets[raw["preview"]]["sha256"])
             rendered=renderings.get(key)
             if rendered:
-                require(rendered["job_id"]==job["job_id"] and rendered["document_id"]==job["document_id"]
-                        and rendered["unit_number"]==number,"Slide rendering refers to a different source.")
+                require(isinstance(rendered,dict) and set(rendered)=={"job_id","document_id","unit_number","preview","sha256","engine"}
+                        and raw["kind"]=="slide" and rendered["job_id"]==job["job_id"] and rendered["document_id"]==job["document_id"]
+                        and type(rendered["unit_number"]) is int and rendered["unit_number"]==number,
+                        "Slide rendering refers to a different source.")
+                require(rendered["preview"]==f"{job['job_id']}/render-{number:03d}.jpg"
+                        and isinstance(rendered["sha256"],str) and bool(re.fullmatch(r"[0-9a-f]{64}",rendered["sha256"]))
+                        and isinstance(rendered["engine"],str) and 0<len(rendered["engine"])<=200,"Invalid source rendering metadata.")
+                used_renderings.add(key)
                 page.update(preview=rendered["preview"],preview_sha256=rendered["sha256"])
                 page["rendering"]=copy.deepcopy(rendered)
             if not page["preview"]:
@@ -140,6 +148,7 @@ def build_bundle(snapshots,renderings=None):
                                f"{job['job_id']}/{asset}" if asset else None,block.get("flags",[]))
             else:raise InspectionError("Unsupported review unit kind.")
             for record in [*page["tables"],*page["visuals"]]:record["record_sha256"]=sha(record)
+    require(set(renderings)==used_renderings,"Rendering map contains an unknown or uncheckpointed source unit.")
     require(len(bundle["targets"])<=250,"Review workspace exceeds 250 text regions; select fewer units.")
     for page in bundle["units"]:page["review_sha256"]=sha(page)
     bundle["bundle_sha256"]=sha(bundle)

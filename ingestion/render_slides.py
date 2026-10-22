@@ -124,9 +124,9 @@ def render_job(store,job,output,executable=None):
         return manifest
 
 
-def load_renderings(root,snapshots,output):
+def load_renderings(root,snapshots,output=None):
     """Validate and copy renderings to an owned new workspace; never trust imported paths."""
-    result={};root=Path(root).resolve();output=Path(output).resolve()
+    result={};root=Path(root).resolve();output=Path(output).resolve() if output is not None else None
     for job in snapshots:
         folder=(root/job["job_id"]).resolve()
         if not folder.is_relative_to(root):raise InspectionError("Rendering directory escaped its root.")
@@ -149,7 +149,8 @@ def load_renderings(root,snapshots,output):
             if digest(payload)!=page["sha256"]:raise InspectionError("Slide preview checksum failed.")
             with Image.open(source) as image:
                 if image.format!="JPEG" or max(image.size)>1100:raise InspectionError("Unexpected slide preview format or dimensions.")
-            relative=f"{job['job_id']}/{name}";(output/relative).write_bytes(payload)
+            relative=f"{job['job_id']}/{name}"
+            if output is not None:(output/relative).write_bytes(payload)
             result[key]={"job_id":job["job_id"],"document_id":job["document_id"],"unit_number":number,
                          "preview":relative,"sha256":page["sha256"],"engine":manifest["engine"]}
     return result

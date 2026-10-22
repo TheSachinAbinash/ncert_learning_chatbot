@@ -37,7 +37,7 @@ def pptx_parts():
       <p:spPr><a:xfrm><a:off x="500000" y="3100000"/><a:ext cx="2000000" cy="1200000"/></a:xfrm></p:spPr></p:pic>'''
     def slide(body, hidden=False):
         return f'<p:sld xmlns:p="{NS["p"]}" xmlns:a="{NS["a"]}" xmlns:r="{NS["r"]}" show="{0 if hidden else 1}"><p:cSld><p:spTree><p:nvGrpSpPr/><p:grpSpPr/>{body}</p:spTree></p:cSld></p:sld>'
-    second = '''<p:grpSp><p:nvGrpSpPr/><p:grpSpPr><a:xfrm><a:off x="500000" y="500000"/><a:ext cx="7000000" cy="2500000"/><a:chOff x="0" y="0"/><a:chExt cx="7000000" cy="2500000"/></a:xfrm></p:grpSpPr><p:sp><p:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="7000000" cy="1000000"/></a:xfrm></p:spPr><p:txBody><a:p><a:r><a:t>Grouped text, geometry unresolved</a:t></a:r></a:p></p:txBody></p:sp></p:grpSp>
+    second = '''<p:grpSp><p:nvGrpSpPr><p:cNvPr id="4" name="Fixture group"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="500000" y="500000"/><a:ext cx="7000000" cy="2500000"/><a:chOff x="0" y="0"/><a:chExt cx="7000000" cy="2500000"/></a:xfrm></p:grpSpPr><p:sp><p:nvSpPr><p:cNvPr id="5" name="Grouped text"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="7000000" cy="1000000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr sz="2400"/><a:t>Grouped text, geometry unresolved</a:t></a:r></a:p></p:txBody></p:sp></p:grpSp>
       <p:graphicFrame><a:graphic><a:graphicData uri="chart"><a:chart/></a:graphicData></a:graphic></p:graphicFrame>'''
     return {
         "[Content_Types].xml": '''<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">

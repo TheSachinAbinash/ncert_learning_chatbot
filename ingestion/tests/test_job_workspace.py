@@ -10,6 +10,7 @@ import unittest
 from ingestion.fixtures import pptx_bytes,pptx_parts
 from ingestion.job_workspace import build_workspace
 from ingestion.jobs import JobStore
+from ingestion.content_pack import build_pack,validate_pack
 
 
 class Payload(HTMLParser):
@@ -50,6 +51,12 @@ class JobWorkspaceTests(unittest.TestCase):
         self.assertLess(result["retained_bytes"],8*1024*1024)
         self.assertFalse(job["eligible_for_answer_index"])
         self.assertEqual(job,json.loads((self.root/"workspace"/self.job/"job.json").read_text(encoding="utf-8")))
+        self.assertEqual(data["kind"],"job_source_review_workspace")
+        self.assertEqual(len(data["review_bundle"]["units"]),2)
+        pack=build_pack(data["pack_source"],data["review_session"],title="Packaging test",version="0.1.0")
+        self.assertTrue(validate_pack(pack)["valid"])
+        self.assertTrue(all(r["state"]=="needs_review" for r in pack["readiness"]))
+        self.assertTrue(all(not entry["text_spans"] for entry in pack["entries"]))
 
     def test_unknown_jobs_and_existing_folders_are_not_overwritten(self):
         output=self.root/"workspace"

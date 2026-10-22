@@ -108,5 +108,12 @@ class UnitReviewTests(unittest.TestCase):
         expanded=build_bundle(self.jobs)
         self.assertEqual(readiness(expanded,reviews,decisions)[0]["state"],"ready_for_pack")
 
+    def test_renderings_cannot_attach_to_unknown_units_or_image_jobs(self):
+        job=self.jobs[0];key=f"{job['job_id']}:1"
+        record={"job_id":job["job_id"],"document_id":job["document_id"],"unit_number":1,
+                "preview":f"{job['job_id']}/render-001.jpg","sha256":"a"*64,"engine":"MOCK TEST RENDER"}
+        with self.assertRaisesRegex(InspectionError,"different source"):build_bundle([job],{key:record})
+        with self.assertRaisesRegex(InspectionError,"unknown or uncheckpointed"):build_bundle([job],{"unknown:1":record})
+
 
 if __name__=="__main__":unittest.main()
