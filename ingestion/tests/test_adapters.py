@@ -59,6 +59,16 @@ class AdapterTests(unittest.TestCase):
                     adapter.extract(1)
         finally: adapter.close()
 
+    def test_completed_ocr_with_no_or_sparse_text_keeps_the_transcription_gap_visible(self):
+        for text,issue in [("", "ocr_returned_no_text"),("S NO x 10", "sparse_ocr_text_requires_review")]:
+            adapter=ImageAdapter(png_bytes(),{"ocr":"windows","language":"en-US"})
+            try:
+                with patch("ingestion.adapters.ocr_image",return_value={"status":"recognized_unverified","text":text}):
+                    result,assets=adapter.extract(1)
+                self.assertIn(issue,result["issues"]);self.assertEqual(result["ocr"]["text"],text)
+                self.assertFalse(result["eligible_for_answer_index"]);self.assertTrue(assets)
+            finally:adapter.close()
+
     def test_slide_order_runs_tables_and_embedded_images_survive(self):
         adapter = open_adapter("pptx",pptx_bytes(),CONFIG)
         try:

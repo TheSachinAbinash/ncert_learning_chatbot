@@ -7,7 +7,7 @@
     "recursive_access_policy": "Only this root and verified descendant folders; do not follow shortcuts outside this subtree.",
     "remote_write_policy": "Read only"
   },
-  "original_files_downloaded": 3,
+  "original_files_downloaded": 4,
   "subjects": [
     {
       "name": "Biology",
@@ -99,8 +99,14 @@
             "1OA2f5k4uWr6cyAbyGfVkVi4PuMFt_FDX"
           ],
           "source_authority": "unverified",
-          "original_downloaded": false,
-          "inspection_status": "metadata_only"
+          "original_downloaded": true,
+          "inspection_status": "sampled_job_native_ocr_benchmark_needs_review",
+          "sha256": "4d407824b3db22d8afd91819fb3f53ba5db52c9831529ad7b5cd51f4b8b02758",
+          "original_retained_locally": false,
+          "sampled_pdf_pages": [
+            2,
+            4
+          ]
         },
         {
           "id": "1brwLT-eOvyLMK5aslqyolhTDi20j4ZnB",
@@ -143,5 +149,7 @@
     "search_discrepancy": "Parent-filtered search returned zero Physics results despite direct folder listing returning two PDFs. Search results are not authoritative for corpus completeness."
   },
   "local_originals_retained": 0,
-  "original_files_downloaded_semantics": "Unique Drive source files ever temporarily staged; repeated transfers are not counted twice."
+  "original_files_downloaded_semantics": "Unique Drive source files ever temporarily staged; repeated transfers are not counted twice.",
+  "last_scope_refresh_date": "2026-10-22",
+  "last_scope_refresh_method": "Direct authorized root and all three subject folder listings; six PDFs, no additional children observed."
 }

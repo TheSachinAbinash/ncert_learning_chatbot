@@ -84,6 +84,16 @@ def ocr_image(image, config):
         return result
 
 
+def ocr_gap_issues(result):
+    """A completed OCR call can still leave the source entirely untranscribed."""
+    if result.get("status")!="recognized_unverified":
+        return []
+    text=result.get("text") or ""
+    if not text.strip():
+        return ["ocr_returned_no_text"]
+    return ["sparse_ocr_text_requires_review"] if len(text.split())<25 else []
+
+
 class ImageAdapter:
     def __init__(self, data, config):
         self.image, self.metadata = image_pixels(data)
@@ -97,6 +107,7 @@ class ImageAdapter:
         result["image_metadata"] = self.metadata
         result["preview"] = "unit-001.jpg"
         result["ocr"] = ocr_image(self.image, self.config)
+        result["issues"].extend(ocr_gap_issues(result["ocr"]))
         result["blocks"] = [{"id": "image", "kind": "image", "bbox": [0, 0, 1, 1],
                              "role": "unclassified", "eligible_for_answer_index": False}]
         if self.config["ocr"] == "disabled":
@@ -157,6 +168,7 @@ class PdfAdapter:
                                      "text": native["native_text"], "eligible_for_answer_index": False}]
                 result["ocr"] = ocr_image(image, self.config)
                 result["issues"] = list(native["flags"])
+                result["issues"].extend(ocr_gap_issues(result["ocr"]))
                 if native["raster_regions"] and self.config["ocr"] == "disabled":
                     result["issues"].append("raster_text_not_transcribed_ocr_disabled")
                 result["preview"] = f"unit-{number:03d}.jpg"
