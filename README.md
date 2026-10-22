@@ -11,6 +11,8 @@ The current rebuild focuses on ingestion: preserving the source, exposing extrac
 - Structured table/visual-region candidates with missing cells, unverified topology, and source-linked figure/caption annotations.
 - Durable PDF, PNG/JPEG, and PPTX import jobs with unit checkpoints, pause/cancel, interruption recovery, and explicit retries.
 - Offline job snapshots showing saved, pending, and failed units, extraction flags, previews, and processing history.
+- A common review editor for PDF pages, images, slide text, and slide table cells, with source-bound revision history and explicit unit readiness.
+- Optional local LibreOffice slide rendering, plus versioned portable source packs with embedded previews and Python validation.
 
 Every extracted unit remains unapproved for answers. RAG alone cannot guarantee correctness; source fidelity, authority, retrieval quality, and answer support require separate evaluation.
 
@@ -20,19 +22,21 @@ Use Python 3.12 and the pinned dependencies in [ingestion/requirements-test.txt]
 
 ```powershell
 python -m unittest discover -s ingestion/tests -v
-node --test ingestion/tests/review-store.test.cjs ingestion/tests/structure-view.test.cjs ingestion/tests/jobs-view.test.cjs
+node --test ingestion/tests/review-store.test.cjs ingestion/tests/structure-view.test.cjs ingestion/tests/jobs-view.test.cjs ingestion/tests/unit-policy.test.cjs
 python -m ingestion.demo_jobs prepare output/ingestion/demo-new
 python -m ingestion.demo_jobs run output/ingestion/demo-new
 ```
 
 Use a new output directory. Open the generated `workspace/index.html` manually in a browser. The demo uses about 19 KB of original synthetic inputs and does not access Drive. It deliberately pauses/resumes a PDF and keeps its completed checkpoint unchanged. OCR defaults to disabled, with missing image transcription clearly labeled; use `prepare ... --image-ocr windows` to exercise local image OCR.
 
+For full-slide previews, pass `--render-slides` to the demo's `run` command. This requires an installed LibreOffice; it does not install one. Without a complete slide preview, slide text cannot be verified in the common editor. The [review and pack guide](docs/INGESTION_REVIEW_PACKS.md) covers source comparison, review-session transfer, draft/reviewed pack export, and CLI validation.
+
 See the [ingestion guide](ingestion/README.md) for import, retry, source restaging, export, and snapshot commands. Generated source content, job databases, previews, and temporary files are ignored by Git. Private Drive material is not included in the repository.
 
 ## Scope and current limits
 
-The adapters are bounded development tools, not full-book production ingestion. PPTX supports native text/table/media inspection but does not render complete slides; legacy PPT and macro-enabled PPTM are unsupported. Windows OCR is not an Android backend. Job units are not yet connected to the earlier correction workspace. Browser interaction/visual acceptance and physical-device benchmarks remain pending.
+The adapters are bounded development tools, not full-book production ingestion. PPTX supports native inspection and a separate optional renderer; scientific notation, reading order, table topology, chart meaning, and omissions still require source review. Legacy PPT and macro-enabled PPTM are unsupported. Windows OCR is not an Android backend. The common job editor reuses the correction contract; earlier sampled-region structure annotations remain in their separate experiment. Browser interaction/visual acceptance and physical-device benchmarks remain pending.
 
-The next integration is a common source/review contract and a validated content-pack boundary, followed by full-slide rendering, broader real/held-out format samples, portable runtime evaluation, and the student experience.
+Reviewed source packs remain unapproved for answers. The next gates are manual desktop/phone-width acceptance, broader real/held-out format samples, edition/chapter/authority manifests, a student pack loader and measured retrieval, and portable runtime evaluation.
 
 Project records: [implementation plan](docs/IMPLEMENTATION_PLAN.md), [original audit](docs/PROJECT_REVIEW.md), [OCR findings](docs/INGESTION_OCR_COMPARISON.md), [correction workflow](docs/INGESTION_CORRECTION_WORKFLOW.md), [table/figure records](docs/INGESTION_STRUCTURES.md), and [durable jobs](docs/INGESTION_JOBS.md).

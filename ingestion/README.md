@@ -86,7 +86,7 @@ See `docs/INGESTION_STRUCTURES.md` for measured observations, schema limits, and
 
 Baseline documentation: [pdfplumber](https://github.com/jsvine/pdfplumber), [pypdf text-extraction limitations](https://pypdf.readthedocs.io/en/stable/user/extract-text.html).
 
-**Durable imports.** `ingestion.jobs` stores per-page/slide checkpoints and assets together in SQLite. Originals are referenced by path and SHA-256, never copied into the database. A job may resume with a restaged copy at another path only when the bytes match. The earlier `inspect_pdf` and `recover_pdf` experiment CLIs remain unchanged; job units are a separate, explicitly unapproved contract and are not yet wired into their correction workspace.
+**Durable imports.** `ingestion.jobs` stores per-page/slide checkpoints and assets together in SQLite. Originals are referenced by path and SHA-256, never copied into the database. A job may resume with a restaged copy at another path only when the bytes match. The earlier `inspect_pdf` and `recover_pdf` experiment CLIs remain unchanged. Job units now project into a common source-review contract; overlays preserve the saved extraction.
 
 ```powershell
 python -m ingestion.jobs create path/to/source.png --ocr windows --language en-US
@@ -109,7 +109,7 @@ python -m ingestion.jobs resume JOB_ID
 
 `run` resumes paused/interrupted jobs and skips successful units. Failed units are retried only with `--retry-failed`. Changed originals or extraction signatures cannot silently reuse previous results. Package/code fingerprints and OCR options are part of the job identity. OS file locks prevent two workers from using the same job; SQLite transactions commit a unit result and its preview blobs together. The database defaults to `output/ingestion/jobs.sqlite3`; pass `--db PATH` before the subcommand for a separate store.
 
-Images support PNG/JPEG, apply EXIF orientation once, record the oriented pixel dimensions, and render transparent pixels against white for the preview/OCR view. PPTX reads the presentation's relationship order, text runs including baseline metadata, table cells and raw merge attributes, hidden-slide state, and supported embedded-image previews. It does not render a full slide. Groups, inherited layout, drawings, charts, SmartArt, equations, notes, unsupported media, image cropping, and linked external content have explicit unresolved flags. No external relationship is fetched. `.ppt` and `.pptm` are rejected rather than treated as PPTX. See `docs/INGESTION_JOBS.md` for bounds and limitations.
+Images support PNG/JPEG, apply EXIF orientation once, record the oriented pixel dimensions, and render transparent pixels against white for the preview/OCR view. PPTX reads the presentation's relationship order, text runs including baseline metadata, table cells and raw merge attributes, hidden-slide state, and supported embedded-image previews. The native adapter does not render a full slide; a separate optional LibreOffice route is described below. Groups, inherited layout, drawings, charts, SmartArt, equations, notes, unsupported media, image cropping, and linked external content have explicit unresolved flags. No external relationship is fetched by the native adapter. `.ppt` and `.pptm` are rejected rather than treated as PPTX. See `docs/INGESTION_JOBS.md` for bounds and limitations.
 
 **Inspect a job snapshot.** Both export routes require a new output folder:
 
@@ -118,7 +118,23 @@ python -m ingestion.jobs export JOB_ID output/ingestion/job-export-new
 python -m ingestion.job_workspace --jobs JOB_ID_A JOB_ID_B --out output/ingestion/job-view-new
 ```
 
-The generated `index.html` is an offline, read-only workspace with saved/pending/failed units, previews, extraction flags, and a processing timeline. Its recovery commands operate on the live store separately; the page itself never starts jobs or uploads data. Regenerate into a new folder to inspect newer progress. Exported job JSON does not embed preview pixels; keep its snapshot folder with it. Existing generated outputs and originals are never overwritten. Browser visual/interaction acceptance is still pending under the previously recorded navigation restriction.
+The generated `index.html` is an offline workspace with saved/pending/failed units, source-bound text correction, separate unit-readiness checks, extraction flags, and a processing timeline. Extraction and recovery remain snapshots; the page never starts jobs or uploads data. Review decisions persist separately in browser storage and can be exported/imported. Regenerate into a new folder to inspect newer extraction progress. Exported raw job JSON does not embed preview pixels; keep its snapshot folder with it. Portable source packs do embed their preview assets. Existing generated outputs and originals are never overwritten. Browser visual/interaction acceptance is still pending under the previously recorded navigation restriction.
+
+**Review and portable packs.** Render a PPTX separately before packaging the common editor. Rendering requires a locally installed LibreOffice, creates a temporary isolated profile, and checks physical slide count including hidden slides. It does not update extraction checkpoints. Both commands require new output folders:
+
+```powershell
+python -m ingestion.render_slides PPTX_JOB_ID --out output/ingestion/renders-new/PPTX_JOB_ID
+python -m ingestion.job_workspace --jobs JOB_ID_A PPTX_JOB_ID --renderings output/ingestion/renders-new --out output/ingestion/review-new
+```
+
+Compare each region with the source, save text decisions, then review the whole unit's coverage, tables, visuals, and exclusions. Later text changes invalidate unit readiness. A reviewed pack requires every selected unit ready or explicitly excluded and at least one included reviewed unit. Drafts preserve unfinished work. Neither state grants answer eligibility. Export a review session from the browser for the CLI:
+
+```powershell
+python -m ingestion.content_pack build --jobs JOB_ID_A PPTX_JOB_ID --renderings output/ingestion/renders-new --session path/to/source-studio-job-review.json --title "My source pack" --version 0.1.0 --mode reviewed --out output/ingestion/my-pack-0.1.0.ncertpack.json
+python -m ingestion.content_pack validate output/ingestion/my-pack-0.1.0.ncertpack.json
+```
+
+Use `--mode draft` and omit `--session` for an unreviewed source snapshot. Packs have an 8 MiB development limit and embed raw checkpoints, original previews, source identities, review histories, and explicit omissions. They are unsigned source-review artifacts, not student-installable textbook indexes. See [the review/pack contract and acceptance checklist](../docs/INGESTION_REVIEW_PACKS.md).
 
 **Reproduce the small format demonstration.** Use a new root directory:
 
@@ -129,8 +145,10 @@ python -m ingestion.demo_jobs run output/ingestion/demo-new
 
 The fixture builder needs the already documented test dependencies (ReportLab and Pillow). Its minimal OOXML packages are parser fixtures, not PowerPoint-rendered presentation deliverables. Preparation creates about 19 KB of original synthetic inputs; it never accesses Drive. The run deliberately stops after the first PDF checkpoint, resumes it, checks that its checksum/attempt count stayed unchanged, and packages three jobs. Pass `--image-ocr windows` to `prepare` to exercise the installed local Windows engine on the PNG. If the host blocks that adapter, the image unit is marked failed; retry that unit in an authorized environment instead of treating the failure as absent source content.
 
+Pass `--render-slides` to `run` to include full-slide previews using installed LibreOffice. No renderer is downloaded. The fixture intentionally retains unsupported graphic and grouped-geometry flags even when the complete slide is visible.
+
 Run all synthetic checks with the existing Python unittest command and:
 
 ```powershell
-node --test ingestion/tests/review-store.test.cjs ingestion/tests/structure-view.test.cjs ingestion/tests/jobs-view.test.cjs
+node --test ingestion/tests/review-store.test.cjs ingestion/tests/structure-view.test.cjs ingestion/tests/jobs-view.test.cjs ingestion/tests/unit-policy.test.cjs
 ```
