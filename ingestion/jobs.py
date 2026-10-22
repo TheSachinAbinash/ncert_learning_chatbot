@@ -292,8 +292,7 @@ class JobStore:
                                (payload,digest(payload.encode("utf-8")),job,number))
             self.event(connection,job,"unit_checkpointed",number)
 
-    def export(self, job, output):
-        output = Path(output).resolve()
+    def snapshot(self, job):
         with self.connection() as connection:
             self.row(connection,job)
         with exclusive(self.locks / (job + ".lock")):
@@ -309,14 +308,17 @@ class JobStore:
             for asset in assets:
                 if digest(asset["data"]) != asset["sha256"] or not re.fullmatch(r"unit-\d{3}(?:-image-\d{2})?\.jpg",asset["name"]):
                     raise InspectionError("Stored asset checksum/name failed.")
-            output.mkdir(parents=True, exist_ok=False)
-            for asset in assets:
-                (output / asset["name"]).write_bytes(asset["data"])
             report = {**status, "schema_version":1, "kind":"ingestion_job_snapshot",
                       "results":[json.loads(r["result"]) for r in records],"events":events,
                       "events_truncated":event_count>len(events)}
-            (output / "job.json").write_text(encoded(report),encoding="utf-8")
-            return report
+            return report,{asset["name"]:asset["data"] for asset in assets}
+
+    def export(self, job, output):
+        report,assets=self.snapshot(job)
+        output=Path(output).resolve();output.mkdir(parents=True,exist_ok=False)
+        for name,payload in assets.items():(output/name).write_bytes(payload)
+        (output/"job.json").write_text(encoded(report),encoding="utf-8")
+        return report
 
 
 def main():
