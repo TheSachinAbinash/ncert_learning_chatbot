@@ -58,7 +58,7 @@ def score(case,answer,*,table_supported=True):
     return {'exact_text_whitespace_only':expected==observed,'character_error_rate':distance(expected,observed)/max(1,len(expected)),
             'word_error_rate':distance(expected.split(),observed.split())/max(1,len(expected.split())),
             'expected_characters':len(expected),'output_characters':len(observed),
-            'blank_invention':not expected and bool(observed or tables),
+            'blank_invention':not expected and bool(observed or tables or answer['uncertain']),
             'table_supported':table_supported,'table_cells':cells,'matching_cells':matched if table_supported else None,
             'exact_tables':tables==[{'rows':rows} for rows in case.get('expected_tables',[])] if table_supported else None,
             'eligible_for_answer_index':False}

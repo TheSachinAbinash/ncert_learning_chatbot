@@ -39,6 +39,7 @@ class BenchmarkTests(unittest.TestCase):
     def test_blank_invention_and_unsupported_table_baseline_stay_explicit(self):
         case={'expected_text':'','expected_tables':[]}
         self.assertTrue(score(case,{'text':'invented','tables':[],'uncertain':[]})['blank_invention'])
+        self.assertTrue(score(case,{'text':'','tables':[],'uncertain':['invented diagram']})['blank_invention'])
         self.assertFalse(score(case,{'text':'','tables':[],'uncertain':[]})['blank_invention'])
         self.assertIsNone(score(case,{'text':'','tables':[],'uncertain':[]},table_supported=False)['exact_tables'])
 

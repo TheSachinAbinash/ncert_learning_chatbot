@@ -13,6 +13,8 @@ The current rebuild focuses on ingestion: preserving the source, exposing extrac
 - Offline job snapshots showing saved, pending, and failed units, extraction flags, previews, and processing history.
 - A common review editor for PDF pages, images, slide text, and slide table cells, with source-bound revision history and explicit unit readiness.
 - Optional local LibreOffice slide rendering, plus versioned portable source packs with embedded previews and Python validation.
+- Offline SQLite source libraries with explicit book/chapter/edition catalogs, lexical/literal lookup, exact citations, and original preview/figure access.
+- Source-scoped ingestion diagnostics and a local Qwen/Gemma vision-transcription benchmark.
 
 Every extracted unit remains unapproved for answers. RAG alone cannot guarantee correctness; source fidelity, authority, retrieval quality, and answer support require separate evaluation.
 
@@ -33,10 +35,21 @@ For full-slide previews, pass `--render-slides` to the demo's `run` command. Thi
 
 See the [ingestion guide](ingestion/README.md) for import, retry, source restaging, export, and snapshot commands. Generated source content, job databases, previews, and temporary files are ignored by Git. Private Drive material is not included in the repository.
 
+## Run source lookup
+
+```powershell
+python -m ingestion.demo_library output/ingestion/lookup-demo-new
+python -m study --library output/ingestion/lookup-demo-new/library.sqlite3 contents
+python -m study --library output/ingestion/lookup-demo-new/library.sqlite3 search "voltage difference" --book-id original-demo --chapter-id electricity
+python -m study --library output/ingestion/lookup-demo-new/library.sqlite3 resolve output/ingestion/lookup-demo-new/example-citation.json
+```
+
+This uses original, explicitly automated demo material and no Drive access, model, or network. Runtime lookup uses only Python's standard library; the builder uses the existing ingestion dependencies. The [source-library guide](docs/SOURCE_LIBRARY.md) documents catalogs, literal notation search, citation integrity, and limits. It is a backend reference implementation, not the packaged Windows/Android student app.
+
 ## Scope and current limits
 
 The adapters are bounded development tools, not full-book production ingestion. PPTX supports native inspection and a separate optional renderer; scientific notation, reading order, table topology, chart meaning, and omissions still require source review. Legacy PPT and macro-enabled PPTM are unsupported. Windows OCR is not an Android backend. The common job editor reuses the correction contract; earlier sampled-region structure annotations remain in their separate experiment. Browser interaction/visual acceptance and physical-device benchmarks remain pending.
 
-Reviewed source packs remain unapproved for answers. The next gates are manual desktop/phone-width acceptance, broader real/held-out format samples, edition/chapter/authority manifests, a student pack loader and measured retrieval, and portable runtime evaluation.
+Reviewed source packs and lookup results remain unapproved for answers. Local Qwen3.5/Gemma 4 experiments improved handwriting recovery over the current Windows OCR adapter but exposed notation and diagram-interpretation errors; see [the measured comparison](docs/INGESTION_VISION_COMPARISON.md). The next gates are the [deferred UI acceptance](docs/UI_ACCEPTANCE_HANDOFF.md), broader real/held-out format samples, curated edition/chapter coverage and publisher authority, scientific verification, native student integration, and Android measurements.
 
 Project records: [implementation plan](docs/IMPLEMENTATION_PLAN.md), [original audit](docs/PROJECT_REVIEW.md), [OCR findings](docs/INGESTION_OCR_COMPARISON.md), [correction workflow](docs/INGESTION_CORRECTION_WORKFLOW.md), [table/figure records](docs/INGESTION_STRUCTURES.md), and [durable jobs](docs/INGESTION_JOBS.md).

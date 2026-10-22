@@ -12,7 +12,7 @@ Add `--renderer C:/path/to/pdftoppm.exe` to include original-page JPEGs for page
 
 Outputs are `inspection.json`, a self-contained `index.html`, and at most four 1100-pixel page previews. Reports include source hash, extractor versions, page accounting, both native extraction results, words/characters with coordinates, image-region rectangles, candidate tables, and review flags. Original text is never lowercased or stripped of subject names. Every page remains unapproved, including apparently readable pages. Table candidates and word ordering are unverified, and image regions must not be treated as transcribed chemistry knowledge.
 
-The generated files and source cache are ignored by git to avoid distributing source content accidentally. Small render previews are retained locally for review; temporary source originals should be removed after an experiment. The code itself never deletes user files. Document-level hard time/memory limits, general layout reconstruction, full slide rendering, and unified review across formats remain subsequent work.
+The generated files and source cache are ignored by git to avoid distributing source content accidentally. Small render previews are retained locally for review; temporary source originals should be removed after an experiment. These early baseline CLIs do not delete user originals. Optional slide rendering and common review are described later in this guide; document-level hard parser isolation and general layout reconstruction remain outstanding.
 
 Run meaningful synthetic checks without private PDFs or network access:
 
@@ -152,3 +152,31 @@ Run all synthetic checks with the existing Python unittest command and:
 ```powershell
 node --test ingestion/tests/review-store.test.cjs ingestion/tests/structure-view.test.cjs ingestion/tests/jobs-view.test.cjs ingestion/tests/unit-policy.test.cjs
 ```
+
+**Measured diagnostics and local vision candidates.** The benchmark runner preserves separate native/OCR checkpoints, explicit errors, runtime configuration, timings, export bytes, source-scoped anchors, and the count of reused units. Reused checkpoints must not be presented as fresh extraction speed:
+
+```powershell
+python -m ingestion.benchmark path/to/source.pdf --units 2 4 --out output/ingestion/benchmark-new
+python -m ingestion.benchmark path/to/source.pdf --units 2 4 --modes disabled --db output/ingestion/fresh-benchmark.sqlite3 --out output/ingestion/native-benchmark-new
+```
+
+Use `--drive-source-id ID` only for a matching registered/pinned source, `--challenge FILE` for a source-bound schema-1 `ingestion_anchor_challenge`, and `--retry-failed` for an explicit retry in another output folder. Inspect every run's state: an operationally complete benchmark can contain failed extraction units. An anchor's unit-wide literal match is separate from its source-rectangle match. Unverified OCR mapping is unavailable for spatial scoring rather than silently counted correct. Empty or sparse OCR is flagged even if the recognizer completed normally; it never approves source content.
+
+The optional vision harness compares identical checksummed PNG crops with explicit manual references. Its schema-1 `vision_transcription_challenge` uses `split: development_diagnostic` and cases containing ID, relative image path, image SHA-256, expected text, and optional expected table grids. References are not sent to the model. It requires an explicitly running local vision model; it never downloads a model automatically:
+
+```powershell
+python -m ingestion.vision_benchmark path/to/challenge.json --windows --out output/ingestion/vision-windows-new
+python -m ingestion.vision_benchmark path/to/challenge.json --model qwen3.5:2b-q8_0 --base http://127.0.0.1:11435 --out output/ingestion/vision-qwen-new
+```
+
+See [the actual Qwen/Gemma comparison](../docs/INGESTION_VISION_COMPARISON.md). Models and the portable runtime were explicitly authorized on E:; the experiment changed no global model-cache setting. VLM outputs remain separate unverified candidates and are not automatically substituted into job results or packs. Test larger full-resolution samples and specialist OCR before choosing a production route.
+
+**Source-library compilation.** A reviewed pack plus an explicit source catalog can now compile into a read-only SQLite reference library:
+
+```powershell
+python -m ingestion.library_builder path/to/reviewed.ncertpack.json --catalog path/to/catalog.json --out output/ingestion/source-library-new.sqlite3
+python -m study --library output/ingestion/source-library-new.sqlite3 search "electric current" --book-id BOOK_ID
+python -m study --library output/ingestion/source-library-new.sqlite3 search "C≡N" --mode literal --book-id BOOK_ID
+```
+
+Use `python -m ingestion.demo_library NEW_FOLDER` for a complete original synthetic example, including citation resolution. The runtime requires no ingestion/ML dependencies, but this is not yet a native Android app. See [catalog, citation, source reading, and diagnostic details](../docs/SOURCE_LIBRARY.md). Reviewed transcription lookup remains distinct from approved textbook answers.
