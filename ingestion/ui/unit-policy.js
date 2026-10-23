@@ -10,7 +10,22 @@
   const checks=['source_compared','text_scope_complete','structures_checked','exclusions_reviewed'];
   const empty=bundle=>({schema_version:1,kind:'job_review_session',bundle_sha256:bundle.bundle_sha256,text_reviews:store.empty(),unit_decisions:{schema_version:1,kind:'unit_readiness_reviews',bundle_sha256:bundle.bundle_sha256,records:[]}});
   function snapshot(unit,reviews){const latest=new Map(reviews.records.map(r=>[store.key(r),r.revisions.at(-1)]));return unit.targets.map(target=>({target,revision:copy(latest.get(target)||null)}));}
+  function validateMembership(bundle){
+    const units=new Map(bundle.units.map(u=>[u.key,u])),targets=new Map(bundle.targets.map(t=>[store.key(t),t])),referenced=new Set();
+    require(units.size===bundle.units.length,'Duplicate review unit identity.');
+    require(targets.size===bundle.targets.length,'Duplicate review target identity.');
+    for(const [key,unit] of units){
+      for(const ref of unit.targets){
+        require(targets.has(ref)&&!referenced.has(ref),'Unknown or duplicate unit target reference.');
+        require(targets.get(ref).unit_key===key,'Review target parent differs from its source unit.');referenced.add(ref);
+      }
+      for(const table of unit.tables||[])for(const row of table.rows)for(const cell of row)
+        require(cell.target_key===null||unit.targets.includes(cell.target_key),'Table cell target belongs to another source unit.');
+    }
+    require(referenced.size===targets.size,'Review target is not listed by its source unit.');
+  }
   function readiness(bundle,session){
+    validateMembership(bundle);
     require(fields(session,['schema_version','kind','bundle_sha256','text_reviews','unit_decisions'])&&session.schema_version===1&&session.kind==='job_review_session'&&/^[0-9a-f]{64}$/.test(session.bundle_sha256),'Unsupported job review session.');
     require(new TextEncoder().encode(canonical(session)).length<=2*1024*1024,'Review session exceeds 2 MiB.');
     store.validate(session.text_reviews,bundle.targets);
@@ -66,5 +81,5 @@
     }
     readiness(bundle,next);return next;
   }
-  return Object.freeze({empty,canonical,copy,snapshot,readiness,saveScope,merge});
+  return Object.freeze({empty,canonical,copy,snapshot,readiness,saveScope,merge,validateMembership});
 });

@@ -37,6 +37,26 @@ def normalized(bounds,width=1,height=1):
     return [x0/width,y0/height,x1/width,y1/height]
 
 
+def validate_membership(bundle):
+    """Check both directions of the unit/target graph, including table links."""
+    units={u['key']:u for u in bundle['units']}
+    require(len(units)==len(bundle['units']),'Duplicate review unit identity.')
+    targets={review_key(t):t for t in bundle['targets']}
+    require(len(targets)==len(bundle['targets']),'Duplicate review target identity.')
+    referenced=set()
+    for key,unit in units.items():
+        for ref in unit['targets']:
+            require(ref in targets and ref not in referenced,'Unknown or duplicate unit target reference.')
+            require(targets[ref].get('unit_key')==key,'Review target parent differs from its source unit.')
+            referenced.add(ref)
+        for table in unit.get('tables',[]):
+            for row in table['rows']:
+                for cell in row:
+                    ref=cell.get('target_key')
+                    require(ref is None or ref in unit['targets'],'Table cell target belongs to another source unit.')
+    require(referenced==set(targets),'Review target is not listed by its source unit.')
+
+
 def build_bundle(snapshots,renderings=None):
     renderings=renderings or {}
     require(isinstance(renderings,dict),"Invalid source rendering map.")
@@ -160,9 +180,9 @@ def build_bundle(snapshots,renderings=None):
                             for r,row in enumerate(table['rows']):
                                 cells=[]
                                 for c,text in enumerate(row):
-                                    key=target(f'{table_id}:r{r}:c{c}',f'Vision table · row {r+1}, column {c+1}',text,bounds,
+                                    cell_key=target(f'{table_id}:r{r}:c{c}',f'Vision table · row {r+1}, column {c+1}',text,bounds,
                                                'vision_table_cell',{**context,'row':r,'column':c,'table_id':table_id,'cell_geometry_available':False})
-                                    cells.append({'text':text,'target_key':key})
+                                    cells.append({'text':text,'target_key':cell_key})
                                 rows.append(cells)
                             page['tables'].append({'id':table_id,'bbox':bounds,'rows':rows,
                                                    'flags':['vision_table_topology_unverified','individual_cell_geometry_unavailable'],
@@ -195,6 +215,7 @@ def build_bundle(snapshots,renderings=None):
             for record in [*page["tables"],*page["visuals"]]:record["record_sha256"]=sha(record)
     require(set(renderings)==used_renderings,"Rendering map contains an unknown or uncheckpointed source unit.")
     require(len(bundle["targets"])<=250,"Review workspace exceeds 250 text regions; select fewer units.")
+    validate_membership(bundle)
     for page in bundle["units"]:page["review_sha256"]=sha(page)
     bundle["bundle_sha256"]=sha(bundle)
     require(len(canonical(bundle).encode("utf-8"))<=2*MIB,"Review bundle exceeds 2 MiB.")
@@ -214,6 +235,7 @@ CHECKS={"source_compared","text_scope_complete","structures_checked","exclusions
 
 def readiness(bundle,reviews,decisions):
     """Compute readiness from exact review revisions; never trust a saved badge."""
+    validate_membership(bundle)
     validate_reviews(reviews,bundle["targets"])
     require(isinstance(decisions,dict) and set(decisions)=={"schema_version","kind","bundle_sha256","records"}
         and type(decisions["schema_version"]) is int and decisions["schema_version"]==1

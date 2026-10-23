@@ -4,7 +4,7 @@ const policy=require('../ui/unit-policy.js'),store=require('../ui/review-store.j
 const {targets,draft}=require('./review-fixture.cjs');
 const key=store.key(targets[0]);
 const unit={key:'fixture:2',review_sha256:'b'.repeat(64),targets:[key],visuals:[{id:'figure'}],preview:'fixture/unit-002.jpg',extraction_state:'succeeded'};
-const bundle={bundle_sha256:'c'.repeat(64),targets:[targets[0]],units:[unit]};
+const bundle={bundle_sha256:'c'.repeat(64),targets:[{...targets[0],unit_key:unit.key}],units:[unit]};
 function reviewed(){const session=policy.empty(bundle);session.text_reviews=store.append(session.text_reviews,targets[0],draft({state:'verified_text',checks:{compared_with_source:true,text_complete_for_region:true}}),bundle.targets);return session;}
 const scope=()=>({state:'ready_for_pack',reviewer:'AUTOMATED TEST FIXTURE',reason:'Own synthetic review',checks:{source_compared:true,text_scope_complete:true,structures_checked:true,exclusions_reviewed:true},selected_visuals:[],updated_at:'2026-10-22T10:00:00.000Z'});
 test('text verification alone never makes a unit ready',()=>{
@@ -30,4 +30,16 @@ test('exclusion is explicit and conflicting scope imports are atomic',()=>{
 test('a scope snapshot cannot inject an unknown text revision',()=>{
   const session=policy.saveScope(reviewed(),bundle,unit,scope());session.unit_decisions.records[0].text_review_snapshot[0].revision.text='Forged old review';
   assert.throws(()=>policy.readiness(bundle,session),/unknown text revision/);
+});
+
+test('import rejects malformed parent membership and table references',()=>{
+  for(const change of ['parent','orphan','duplicate','unknown','table']){
+    const changed=policy.copy(bundle);
+    if(change==='parent')changed.targets[0].unit_key='another-unit';
+    if(change==='orphan')changed.units[0].targets=[];
+    if(change==='duplicate')changed.units[0].targets.push(key);
+    if(change==='unknown')changed.units[0].targets[0]='missing';
+    if(change==='table')changed.units[0].tables=[{rows:[[{target_key:'missing'}]]}];
+    assert.throws(()=>policy.readiness(changed,policy.empty(changed)),/parent|target reference|not listed|another source unit/);
+  }
 });

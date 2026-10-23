@@ -12,7 +12,7 @@ from reportlab.pdfgen import canvas
 
 from ingestion.fixtures import write_fixtures
 from ingestion.jobs import JobStore
-from ingestion.unit_review import build_bundle,empty_session
+from ingestion.unit_review import build_bundle,empty_session,validate_membership,readiness,empty_reviews,empty_decisions
 from ingestion.content_pack import source_material,build_pack,validate_pack
 from ingestion.inspect_pdf import InspectionError
 
@@ -117,6 +117,30 @@ class VisionJobTests(unittest.TestCase):
         pack=build_pack(material,empty_session(bundle),title='Own vision test',version='0.1.0')
         self.assertTrue(validate_pack(pack)['valid']);self.assertEqual(pack['entries'][0]['text_spans'],[])
         with self.assertRaisesRegex(InspectionError,'still need'):build_pack(material,empty_session(bundle),title='Own',version='0.1.0',mode='reviewed')
+
+    def test_parent_membership_survives_tables_later_crops_units_and_jobs(self):
+        plan=copy.deepcopy(self.plan)
+        plan['regions']=[{'unit_number':n,'bbox':box} for n in [1,2] for box in [[0,0,.5,1],[.5,0,1,1]]]
+        jobs=[self.create(self.paths[2],units=[1,2],plan=plan),self.create()]
+        table_response=response('H₂O',[{'rows':[['A','B'],['1','2']]},{'rows':[['C','D'],['3','4']]}])
+        with patch('ingestion.vision_adapter.local_api',side_effect=[table_response,response('Later crop')]*2+[table_response]):
+            for job in jobs:self.store.run(job)
+        bundle=build_bundle([self.store.snapshot(job)[0] for job in jobs]);validate_membership(bundle)
+        self.assertEqual(len(bundle['units']),3)
+        self.assertEqual(sum(t['method']=='vision_table_cell' for t in bundle['targets']),24)
+        self.assertEqual(sum(t['text']=='Later crop' for t in bundle['targets']),2)
+        for unit in bundle['units']:
+            targets=[t for t in bundle['targets'] if t['unit_key']==unit['key']]
+            self.assertEqual(len(targets),len(unit['targets']))
+        for change in ['parent','orphan','duplicate','unknown','table']:
+            changed=copy.deepcopy(bundle)
+            if change=='parent':changed['targets'][0]['unit_key']='another-unit'
+            if change=='orphan':changed['units'][0]['targets'].pop()
+            if change=='duplicate':changed['units'][0]['targets'].append(changed['units'][0]['targets'][0])
+            if change=='unknown':changed['units'][0]['targets'][0]='missing'
+            if change=='table':changed['units'][0]['tables'][0]['rows'][0][0]['target_key']=changed['units'][-1]['targets'][0]
+            with self.subTest(change=change),self.assertRaises(InspectionError):
+                readiness(changed,empty_reviews(),empty_decisions(changed))
 
     def test_gaps_policy_skips_readable_native_page_and_never_calls_model(self):
         source=self.root/'readable.pdf';pdf=canvas.Canvas(str(source),pagesize=(600,400))
