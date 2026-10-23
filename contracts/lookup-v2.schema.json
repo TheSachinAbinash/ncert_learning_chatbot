@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Source lookup response version 2",
+  "type": "object",
+  "required": ["schema_version", "kind", "library_id", "mode", "status", "results", "eligible_for_answer_index", "answer_policy"],
+  "properties": {
+    "schema_version": {"const": 2}, "kind": {"const": "study_source_lookup"}, "library_id": {"type": "string"},
+    "mode": {"enum": ["terms", "literal"]}, "status": {"enum": ["source_matches", "no_matches", "scope_not_installed"]},
+    "eligible_for_answer_index": {"const": false}, "answer_policy": {"const": "not_approved_for_answers"},
+    "results": {"type": "array", "maxItems": 20, "items": {"type": "object", "required": ["quote", "citation", "excerpts", "source", "eligible_for_answer_index"], "properties": {
+      "quote": {"type": "string", "maxLength": 800}, "citation": {"$ref": "#/$defs/citation"},
+      "excerpts": {"type": "array", "minItems": 1, "maxItems": 12, "items": {"type": "object", "required": ["quote", "citation"], "properties": {"quote": {"type": "string", "maxLength": 800}, "citation": {"$ref": "#/$defs/citation"}}}},
+      "source": {"type": "object"}, "eligible_for_answer_index": {"const": false}
+    }}}
+  },
+  "$defs": {"citation": {"type": "object", "additionalProperties": false, "required": ["library_id", "pack_content_id", "span_id", "span_sha256", "start", "end"], "properties": {
+    "library_id": {"type": "string"}, "pack_content_id": {"type": "string"}, "span_id": {"type": "string"}, "span_sha256": {"type": "string"}, "start": {"type": "integer", "minimum": 0}, "end": {"type": "integer", "minimum": 1}
+  }}}
+}

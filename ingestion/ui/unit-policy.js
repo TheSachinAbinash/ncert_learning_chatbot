@@ -17,7 +17,7 @@
     require(units.size===bundle.units.length,'Duplicate review unit identity.');
     require(targets.size===bundle.targets.length,'Duplicate review target identity.');
     for(const [key,unit] of units){
-      require(visibilities.includes(unit.source_visibility)&&((unit.kind==='pptx')===(unit.source_visibility!=='not_applicable')),'Invalid or missing source visibility classification.');
+      require(contract.$defs.unit.properties.kind.enum.includes(unit.kind)&&visibilities.includes(unit.source_visibility)&&((unit.kind==='pptx')===(unit.source_visibility!=='not_applicable')),'Invalid or missing source visibility classification.');
       for(const ref of unit.targets){
         require(targets.has(ref)&&!referenced.has(ref),'Unknown or duplicate unit target reference.');
         require(targets.get(ref).unit_key===key,'Review target parent differs from its source unit.');referenced.add(ref);

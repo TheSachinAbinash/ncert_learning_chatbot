@@ -101,7 +101,9 @@ class VisibilityTests(unittest.TestCase):
         decision.update(state='excluded',reason='Own fixture hidden slide withheld',checks={k:False for k in decision['checks']})
         pack=build_pack(material,session,title='Own visible slides',version='0.1.0',mode='reviewed')
         path=self.root/'withheld.sqlite3';build(pack,self.catalog(pack),path)
-        self.assertEqual(Library(path).search('Grouped')['status'],'no_matches')
+        library=Library(path);self.assertEqual(library.search('Grouped')['status'],'no_matches')
+        with self.assertRaises(LibraryError):library.read_unit(bundle['units'][1]['key'])
+        with self.assertRaises(LibraryError):library.asset(f'{self.job}/render-002.jpg')
         pack['schema_version']=1
         with self.assertRaisesRegex(InspectionError,'version-2 rebuild'):validate_pack(pack)
 

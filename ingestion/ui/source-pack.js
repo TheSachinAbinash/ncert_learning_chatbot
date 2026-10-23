@@ -9,6 +9,7 @@
     require(typeof version==='string'&&/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(version),'Pack version must use MAJOR.MINOR.PATCH.');
     require(['draft','reviewed'].includes(mode),'Pack mode must be draft or reviewed.');
     const bundle=JSON.parse(material.bundle_json),report=policy.readiness(bundle,session);
+    require(material.schema_version===bundle.schema_version&&material.kind==='job_review_source_material','Unsupported source material; reproject checkpoints into a current workspace.');
     if(mode==='reviewed'){
       require(report.every(r=>['ready_for_pack','excluded'].includes(r.state)),'Reviewed pack blocked: selected units still need source/text/structure review.');
       require(report.some(r=>r.state==='ready_for_pack'),'Reviewed pack needs at least one included reviewed unit.');

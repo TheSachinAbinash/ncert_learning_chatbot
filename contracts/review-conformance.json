@@ -1,0 +1,32 @@
+{
+  "description": "Original policy fixtures. Hash strings are placeholders; these exercise graph/scope rules, not source authentication.",
+  "bundle": {
+    "schema_version": 2, "kind": "job_source_review_bundle", "eligible_for_answer_index": false,
+    "bundle_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "targets": [],
+    "units": [{"key": "unit-1", "kind": "image", "source_visibility": "not_applicable", "review_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "targets": [], "tables": [], "visuals": [{"id": "diagram"}], "preview": "fixture.jpg", "extraction_state": "succeeded"}]
+  },
+  "session": {
+    "schema_version": 2, "kind": "job_review_session", "bundle_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "text_reviews": {"schema_version": 1, "kind": "extraction_review_overlays", "records": []},
+    "unit_decisions": {"schema_version": 2, "kind": "unit_readiness_reviews", "bundle_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "records": [{
+      "unit_key": "unit-1", "unit_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "state": "ready_for_pack", "reviewer": "AUTOMATED ORIGINAL FIXTURE", "reason": "Policy check only", "checks": {"source_compared": true, "text_scope_complete": true, "structures_checked": true, "exclusions_reviewed": true}, "text_review_snapshot": [], "selected_visuals": ["diagram"], "include_hidden_source": false, "updated_at": "2026-10-23T10:00:00.000Z", "eligible_for_answer_index": false
+    }]}
+  },
+  "cases": [
+    {"name": "ordinary image", "patches": [], "expected": "ready_for_pack"},
+    {"name": "visible slide", "patches": [{"root": "bundle", "path": ["units",0,"kind"], "value": "pptx"}, {"root": "bundle", "path": ["units",0,"source_visibility"], "value": "visible"}], "expected": "ready_for_pack"},
+    {"name": "hidden requires inclusion", "patches": [{"root": "bundle", "path": ["units",0,"kind"], "value": "pptx"}, {"root": "bundle", "path": ["units",0,"source_visibility"], "value": "hidden"}], "expected": "needs_review"},
+    {"name": "hidden explicitly included", "patches": [{"root": "bundle", "path": ["units",0,"kind"], "value": "pptx"}, {"root": "bundle", "path": ["units",0,"source_visibility"], "value": "hidden"}, {"root": "session", "path": ["unit_decisions","records",0,"include_hidden_source"], "value": true}], "expected": "ready_for_pack"},
+    {"name": "unknown slide withheld", "patches": [{"root": "bundle", "path": ["units",0,"kind"], "value": "pptx"}, {"root": "bundle", "path": ["units",0,"source_visibility"], "value": "unknown"}], "expected": "needs_review"},
+    {"name": "inclusion on ordinary image rejected", "patches": [{"root": "session", "path": ["unit_decisions","records",0,"include_hidden_source"], "value": true}], "expected": "rejected"},
+    {"name": "boolean inclusion required", "patches": [{"root": "session", "path": ["unit_decisions","records",0,"include_hidden_source"], "value": "false"}], "expected": "rejected"},
+    {"name": "legacy bundle rejected", "patches": [{"root": "bundle", "path": ["schema_version"], "value": 1}], "expected": "rejected"},
+    {"name": "legacy decision rejected", "patches": [{"root": "session", "path": ["unit_decisions","schema_version"], "value": 1}], "expected": "rejected"},
+    {"name": "wrong visibility kind rejected", "patches": [{"root": "bundle", "path": ["units",0,"source_visibility"], "value": "hidden"}], "expected": "rejected"},
+    {"name": "wrong parent rejected", "patches": [{"root": "bundle", "path": ["targets"], "value": [{"source_id":"fixture","document_id":"fixture-doc","page_number":1,"region_id":"r","unit_key":"other"}]}, {"root": "bundle", "path": ["units",0,"targets"], "value": ["[\"fixture\",\"fixture-doc\",1,\"r\"]"]}], "expected": "rejected"},
+    {"name": "orphan target rejected", "patches": [{"root": "bundle", "path": ["targets"], "value": [{"source_id":"fixture","document_id":"fixture-doc","page_number":1,"region_id":"r","unit_key":"unit-1"}]}], "expected": "rejected"},
+    {"name": "unknown table reference rejected", "patches": [{"root": "bundle", "path": ["units",0,"tables"], "value": [{"rows":[[{"target_key":"missing"}]]}]}], "expected": "rejected"},
+    {"name": "false answer approval rejected", "patches": [{"root": "session", "path": ["unit_decisions","records",0,"eligible_for_answer_index"], "value": true}], "expected": "rejected"}
+  ]
+}

@@ -25,7 +25,7 @@ Use Python 3.12 and the pinned dependencies in [ingestion/requirements-test.txt]
 
 ```powershell
 python -m unittest discover -s ingestion/tests -v
-node --test ingestion/tests/review-store.test.cjs ingestion/tests/structure-view.test.cjs ingestion/tests/jobs-view.test.cjs ingestion/tests/unit-policy.test.cjs
+node --test ingestion/tests/review-store.test.cjs ingestion/tests/structure-view.test.cjs ingestion/tests/jobs-view.test.cjs ingestion/tests/unit-policy.test.cjs ingestion/tests/contracts.test.cjs
 python -m ingestion.demo_jobs prepare output/ingestion/demo-new
 python -m ingestion.demo_jobs run output/ingestion/demo-new
 ```
@@ -54,3 +54,5 @@ The adapters are bounded development tools, not full-book production ingestion. 
 Reviewed source packs and lookup results remain unapproved for answers. Local Qwen3.5/Gemma 4 experiments improved handwriting recovery over the current Windows OCR adapter but exposed notation and diagram-interpretation errors; see [the measured comparison](docs/INGESTION_VISION_COMPARISON.md). The [staged vision job guide](docs/INGESTION_VISION_JOBS.md) describes the now-integrated optional extraction path and its verified offline recovery. The next gates are the [deferred UI acceptance](docs/UI_ACCEPTANCE_HANDOFF.md), broader real/held-out format samples, curated edition/chapter coverage and publisher authority, scientific verification, native student integration, and Android measurements.
 
 Project records: [implementation plan](docs/IMPLEMENTATION_PLAN.md), [original audit](docs/PROJECT_REVIEW.md), [OCR findings](docs/INGESTION_OCR_COMPARISON.md), [correction workflow](docs/INGESTION_CORRECTION_WORKFLOW.md), [table/figure records](docs/INGESTION_STRUCTURES.md), and [durable jobs](docs/INGESTION_JOBS.md).
+
+The review's R1 corrections are implemented: validated target parents, explicit hidden-slide inclusion, and separately cited search excerpts. See [current progress](docs/REVIEW_IMPLEMENTATION_PROGRESS.md), [version-2 compatibility](docs/REVIEW_CONTRACT_V2.md), and [shared contracts/CI](contracts/README.md). Existing schema-1 packs/libraries require a deliberate rebuild; historical artifacts are preserved. R2 source-resolution crops and native Android feasibility remain next.

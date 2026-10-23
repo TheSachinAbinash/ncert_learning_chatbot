@@ -82,7 +82,10 @@ def build(pack,catalog,output):
                 CREATE VIRTUAL TABLE span_search USING fts5(text,tokenize='unicode61 remove_diacritics 0');''')
             for key,value in [('descriptor',descriptor),('catalog',catalog),('library_id',library_id)]:
                 connection.execute('INSERT INTO metadata VALUES(?,?)',(key,canonical(value)))
+            required_assets=set()
             for entry in pack['entries']:
+                if entry['source_preview']:required_assets.add(entry['source_preview'])
+                required_assets.update(v['preview'] for v in entry['figures'] if v.get('preview'))
                 mapping=mapped[entry['unit_key']];book=books[mapping['book_id']];chapter=chapters[(book['id'],mapping['chapter_id'])]
                 source={**book,'chapter_id':chapter['id'],'chapter_title':chapter['title'],
                         'physical_unit_number':entry['source_unit_number'],'source_kind':entry['source_kind'],
@@ -101,6 +104,7 @@ def build(pack,catalog,output):
                     connection.execute('INSERT INTO span_search(rowid,text) VALUES(?,?)',(cursor.lastrowid,span['text']))
                 connection.execute('INSERT INTO units VALUES(?,?,?)',(entry['unit_key'],canonical(unit_data),digest(unit_data)))
             for asset in pack['source_material']['assets']:
+                if asset['path'] not in required_assets:continue
                 connection.execute('INSERT INTO assets VALUES(?,?,?)',(asset['path'],base64.b64decode(asset['data_base64'],validate=True),asset['sha256']))
             connection.commit()
         finally:connection.close()

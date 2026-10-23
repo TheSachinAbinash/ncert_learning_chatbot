@@ -33,7 +33,8 @@ def benchmark(path,query,repeats=20):
     for _ in range(repeats):
         tick=time.perf_counter();result=library.search(query)
         for row in result['results']:
-            resolved=library.resolve_citation(row['citation']);require(resolved['quote']==row['quote'],'Citation round-trip differs.')
+            for excerpt in row['excerpts']:
+                resolved=library.resolve_citation(excerpt['citation']);require(resolved['quote']==excerpt['quote'],'Citation round-trip differs.')
         samples.append((time.perf_counter()-tick)*1000)
     ordered=sorted(samples)
     return {'library_id':library.id,'library_bytes':Path(path).stat().st_size,'open_milliseconds':round((opened-started)*1000,4),

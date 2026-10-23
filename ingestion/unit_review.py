@@ -9,7 +9,7 @@ import re
 
 from .inspect_pdf import InspectionError, MIB
 from .review import review_key, validate_reviews
-from .review_contract import SCHEMA_VERSION,VISIBILITIES,SCOPE_FIELDS
+from .review_contract import SCHEMA_VERSION,VISIBILITIES,SCOPE_FIELDS,UNIT_KINDS
 
 
 def require(condition, message):
@@ -49,7 +49,7 @@ def validate_membership(bundle):
     referenced=set()
     for key,unit in units.items():
         visibility=unit.get('source_visibility')
-        require(visibility in VISIBILITIES and ((unit['kind']=='pptx')==(visibility!='not_applicable')),
+        require(unit['kind'] in UNIT_KINDS and visibility in VISIBILITIES and ((unit['kind']=='pptx')==(visibility!='not_applicable')),
                 'Invalid or missing source visibility classification.')
         for ref in unit['targets']:
             require(ref in targets and ref not in referenced,'Unknown or duplicate unit target reference.')

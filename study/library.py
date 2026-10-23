@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 import sqlite3
+from .excerpts import source_windows
 
 APPLICATION_ID=0x4E435354
 MAX_LIBRARY_BYTES=32*1024*1024
@@ -109,7 +110,7 @@ class Library:
         selected={b['id'] for b in books if all(v is None or b[k]==v for k,v in
                     [('id',book_id),('subject',subject),('class_level',class_level),('edition',edition)])}
         keys=[u['unit_key'] for u in self.catalog['units'] if u['book_id'] in selected and (chapter_id is None or u['chapter_id']==chapter_id)]
-        base={'library_id':self.id,'mode':mode,'eligible_for_answer_index':False,'answer_policy':'not_approved_for_answers'}
+        base={'schema_version':2,'kind':'study_source_lookup','library_id':self.id,'mode':mode,'eligible_for_answer_index':False,'answer_policy':'not_approved_for_answers'}
         if not keys:return {**base,'status':'scope_not_installed','results':[]}
         # FTS tokenizers fold case and discard punctuation. Require literal lookup for notation.
         require(mode!='terms' or all(c.isalnum() or c.isspace() for c in query),"Use literal mode for formulas, punctuation, or scientific notation.")
@@ -125,11 +126,13 @@ class Library:
             for row in rows:
                 span,checksum=self._span(connection,row['id']);text=span['text']
                 require(connection.execute('SELECT text FROM spans WHERE id=?',(row['id'],)).fetchone()[0]==text,"Lookup index text differs from its source span.")
-                first=text.find(query) if mode=='literal' else next((m.start() for m in re.finditer(r'\w+',text) if m.group().casefold() in {t.casefold() for t in tokens}),0)
-                start=max(0,first-100);end=min(len(text),start+800)
-                citation={'library_id':self.id,'pack_content_id':self.descriptor['pack_content_id'],'span_id':span['id'],
-                          'span_sha256':checksum,'start':start,'end':end}
-                results.append({'quote':text[start:end],'citation':citation,'source':span['source'],
+                excerpts=[]
+                for start,end in source_windows(text,query,mode):
+                    citation={'library_id':self.id,'pack_content_id':self.descriptor['pack_content_id'],'span_id':span['id'],
+                              'span_sha256':checksum,'start':start,'end':end}
+                    excerpts.append({'quote':text[start:end],'citation':citation})
+                require(bool(excerpts),'Lookup match has no source excerpt.')
+                results.append({**excerpts[0],'excerpts':excerpts,'source':span['source'],
                                 'source_preview':span['source_preview'],'figures':span['figures'],
                                 'label':'Reviewed source transcription; authority unverified','eligible_for_answer_index':False})
         return {**base,'status':'source_matches' if results else 'no_matches','results':results,

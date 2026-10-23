@@ -7,6 +7,7 @@ CONTRACT = json.loads((Path(__file__).resolve().parents[1] / 'contracts/review-v
 SCHEMA_VERSION = CONTRACT['properties']['schema_version']['const']
 VISIBILITIES = CONTRACT['$defs']['visibility']['enum']
 SCOPE_FIELDS = set(CONTRACT['$defs']['scopeRecord']['required'])
+UNIT_KINDS = CONTRACT['$defs']['unit']['properties']['kind']['enum']
 
 
 def browser_contract():

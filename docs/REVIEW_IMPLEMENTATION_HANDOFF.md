@@ -1,6 +1,6 @@
 # Implementation handoff from the 23 October 2026 review
 
-Status: **planned; implementation has not started**. The owner requested documentation changes only and intends another agent to implement this work. This document is the current execution supplement to [the implementation plan](IMPLEMENTATION_PLAN.md). It supersedes the suggestion to proceed directly from phase eight to another model benchmark. Do not interpret this handoff as evidence that any defect is fixed or any device/accuracy gate has passed.
+Status, updated after the owner authorized implementation: **R1 implemented and locally validated; R2–R5 pending; R6 preflight started, physical-device testing pending**. See [the progress record](REVIEW_IMPLEMENTATION_PROGRESS.md) and [version-2 migration rules](REVIEW_CONTRACT_V2.md). The requirements below remain the current execution supplement to [the implementation plan](IMPLEMENTATION_PLAN.md). They supersede the suggestion to proceed directly from phase eight to another model benchmark. Synthetic/reprojection results do not establish corpus accuracy or device feasibility.
 
 ## Scope and constraints
 
@@ -41,7 +41,7 @@ R6 must not be postponed until the backend or premium UI is complete. If hardwar
 
 ## R1 — Correct existing behavior and establish contract checks
 
-First actionable checkpoint: fix R1a with original fixtures and parent-membership regression assertions, then implement R1b/R1c as separately reviewable changes. The existing phase-eight artifact can be inspected read-only, but the regression suite must run without it, Drive access, or a model server. Do not make unavailable phone hardware or reviewer input a prerequisite for these corrections.
+The R1 sequence was R1a with original fixtures and parent-membership regression assertions, followed by R1b/R1c as separately reviewable changes. These are now implemented; preserve the requirements below as regression/compatibility obligations. The existing phase-eight artifact can be inspected read-only, but the regression suite must run without it, Drive access, or a model server. Do not make unavailable phone hardware or reviewer input a prerequisite for these corrections.
 
 **R1a: Table membership.** Give the enclosing unit key and returned target key separate names. Assert that each target's parent exists and agrees with the unit listing that target; each reference resolves exactly once. Exercise multiple cells, multiple tables, a later crop after a table, multiple units, and multiple jobs. Validate the invariant on import/projection as well as construction. A count-only table test is insufficient. Keep row/column/source geometry and unapproved status intact.
 
@@ -123,7 +123,7 @@ Existing integration checks, from the repository root with the documented Python
 
 ```powershell
 python -m unittest discover -s ingestion/tests -v
-node --test ingestion/tests/review-store.test.cjs ingestion/tests/structure-view.test.cjs ingestion/tests/jobs-view.test.cjs ingestion/tests/unit-policy.test.cjs
+node --test ingestion/tests/review-store.test.cjs ingestion/tests/structure-view.test.cjs ingestion/tests/jobs-view.test.cjs ingestion/tests/unit-policy.test.cjs ingestion/tests/contracts.test.cjs
 git diff --check
 ```
 

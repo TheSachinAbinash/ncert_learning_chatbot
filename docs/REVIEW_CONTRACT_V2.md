@@ -20,6 +20,8 @@ Every version-2 scope record has a boolean `include_hidden_source`. It defaults 
 
 Pack entries retain visibility and `hidden_source_included`. The compiled library carries both into unit/span source metadata, search results, and resolved citations, with physical slide numbers preserved. Draft packs may retain unresolved extraction for review; only reviewed packs enter lookup. Hidden content withheld by an explicit unit exclusion cannot enter that compiled index. All source authority and answer eligibility remain unapproved.
 
+The compiled student library retains only previews and selected figure assets referenced by included entries. Excluded hidden-slide previews remain in builder audit/source material and are not installed as otherwise accessible library assets.
+
 ## Validation evidence
 
 Original synthetic fixtures verify default withholding, explicit hidden inclusion, unknown/malformed legacy fields, render-independent visibility, hidden exclusion from search, physical numbering, pack/library/citation metadata, schema-1 rejection without mutation, and equivalent browser/Python export. Mock fixture previews are not actual LibreOffice or visual-acceptance evidence. At this checkpoint 130 Python tests and 22 Node tests pass. Premium UI/interaction acceptance and Android measurements remain pending.

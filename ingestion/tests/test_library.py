@@ -4,6 +4,7 @@ import copy
 from contextlib import closing
 import io
 import json
+import shutil
 from pathlib import Path
 import sqlite3
 import subprocess
@@ -72,6 +73,61 @@ class LibraryTests(unittest.TestCase):
         self.assertEqual(library.search('C≡C',mode='literal',book_id='book-1')['status'],'source_matches')
         self.assertEqual(library.search('nacl',mode='literal')['status'],'no_matches')
         with self.assertRaisesRegex(LibraryError,'literal'):library.search('C=C')
+
+    def library_with_text(self,text,name):
+        session=copy.deepcopy(self.pack['review_session']);session['text_reviews']['records'][0]['revisions'][0]['text']=text
+        bundle=json.loads(self.material['bundle_json'])
+        session['unit_decisions']['records']=[scope(bundle,session['text_reviews'],unit)['records'][0] for unit in bundle['units']]
+        pack=build_pack(self.material,session,title='Own excerpt fixture',version='0.1.0',mode='reviewed')
+        catalog=copy.deepcopy(self.catalog);catalog['pack_content_id']=pack['content_id']
+        path=self.root/(name+'.sqlite3');build(pack,catalog,path);return Library(path)
+
+    def test_separated_matches_have_independent_exact_citations_and_legacy_primary_alias(self):
+        text='🧪 Voltage '+('ordinary filler '*80)+'resistance at the end.'
+        library=self.library_with_text(text,'separated');response=library.search('voltage resistance',book_id='book-0')
+        self.assertEqual(response['schema_version'],2);match=response['results'][0];excerpts=match['excerpts']
+        self.assertEqual({'quote':match['quote'],'citation':match['citation']},excerpts[0])
+        self.assertEqual(len(excerpts),2)
+        self.assertIn('Voltage',' '.join(e['quote'] for e in excerpts));self.assertIn('resistance',' '.join(e['quote'] for e in excerpts))
+        for excerpt in excerpts:
+            citation=excerpt['citation'];self.assertEqual(text[citation['start']:citation['end']],excerpt['quote'])
+            self.assertEqual(library.resolve_citation(citation)['quote'],excerpt['quote'])
+        self.assertLessEqual(sum(len(e['quote']) for e in excerpts),2400)
+        self.assertTrue(all(len(e['quote'])<=800 for e in excerpts))
+
+    def test_best_later_cluster_beats_an_early_common_term(self):
+        text='Voltage '+('ordinary filler '*80)+'Voltage and resistance in the same sentence.'
+        library=self.library_with_text(text,'cluster');match=library.search('voltage resistance',book_id='book-0')['results'][0]
+        self.assertEqual(len(match['excerpts']),1)
+        self.assertIn('resistance',match['quote']);self.assertGreater(match['citation']['start'],0)
+        self.assertEqual(library.resolve_citation(match['citation'])['quote'],match['quote'])
+
+    def test_all_twelve_distant_terms_fit_bounded_windows_without_rewriting(self):
+        terms=[f'term{i}' for i in range(12)]
+        text=(' '+('filler '*140)).join(terms)
+        library=self.library_with_text(text,'twelve');match=library.search(' '.join(terms),book_id='book-0')['results'][0]
+        shown=' '.join(e['quote'] for e in match['excerpts'])
+        self.assertTrue(all(term in shown for term in terms));self.assertLessEqual(len(match['excerpts']),12)
+        self.assertLessEqual(sum(len(e['quote']) for e in match['excerpts']),2400)
+        for excerpt in match['excerpts']:self.assertEqual(library.resolve_citation(excerpt['citation'])['quote'],excerpt['quote'])
+
+    def test_literal_end_match_preserves_non_bmp_offsets_and_complete_notation(self):
+        text='🧪 '+('ordinary filler '*80)+'C≡N'
+        library=self.library_with_text(text,'literal-end');match=library.search('C≡N',mode='literal',book_id='book-0')['results'][0]
+        self.assertTrue(match['quote'].endswith('C≡N'));self.assertEqual(match['citation']['end'],len(text))
+        self.assertEqual(library.resolve_citation(match['citation'])['quote'],match['quote'])
+        self.assertEqual(library.search('C=N',mode='literal',book_id='book-0')['status'],'no_matches')
+
+    @unittest.skipUnless(shutil.which('node'),'Node required for code-point citation conformance')
+    def test_lookup_contract_and_javascript_code_point_slicing_match(self):
+        text='🧪 Voltage '+('ordinary filler '*80)+'resistance'
+        library=self.library_with_text(text,'js-excerpts');response=library.search('voltage resistance',book_id='book-0')
+        script="""const fs=require('node:fs'),assert=require('node:assert/strict'),x=JSON.parse(fs.readFileSync(0,'utf8'));
+const schema=require('./contracts/lookup-v2.schema.json');assert.equal(x.response.schema_version,schema.properties.schema_version.const);
+for(const k of schema.required)assert.ok(Object.hasOwn(x.response,k));
+for(const row of x.response.results){assert.deepEqual(row.excerpts[0],{quote:row.quote,citation:row.citation});for(const e of row.excerpts)assert.equal(Array.from(x.text).slice(e.citation.start,e.citation.end).join(''),e.quote);}"""
+        subprocess.run([shutil.which('node'),'-e',script],cwd=Path(__file__).resolve().parents[2],
+            input=json.dumps({'text':text,'response':response}),encoding='utf-8',capture_output=True,check=True)
 
     def test_missing_scope_and_empty_results_are_distinct_without_edition_fallback(self):
         library=Library(self.path)
