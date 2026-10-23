@@ -42,7 +42,7 @@ def run(root):
             'state':'ready_for_pack','reviewer':reviewer,'reason':'Original two-page automated demo fixture only.',
             'checks':{'source_compared':True,'text_scope_complete':True,'structures_checked':True,'exclusions_reviewed':True},
             'text_review_snapshot':[{'target':key,'revision':latest[key]} for key in unit['targets']],
-            'selected_visuals':[],'updated_at':'2026-10-22T12:00:00.000Z','eligible_for_answer_index':False})
+            'selected_visuals':[],'include_hidden_source':False,'updated_at':'2026-10-22T12:00:00.000Z','eligible_for_answer_index':False})
     material=source_material([snapshot],bundle,{f'{job}/{name}':data for name,data in blobs.items()})
     pack=build_pack(material,session,title='Original source lookup demonstration',version='0.1.0',mode='reviewed')
     catalog={'schema_version':1,'kind':'study_source_catalog','pack_content_id':pack['content_id'],

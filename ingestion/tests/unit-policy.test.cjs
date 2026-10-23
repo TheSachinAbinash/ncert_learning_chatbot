@@ -3,10 +3,10 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const policy=require('../ui/unit-policy.js'),store=require('../ui/review-store.js');
 const {targets,draft}=require('./review-fixture.cjs');
 const key=store.key(targets[0]);
-const unit={key:'fixture:2',review_sha256:'b'.repeat(64),targets:[key],visuals:[{id:'figure'}],preview:'fixture/unit-002.jpg',extraction_state:'succeeded'};
-const bundle={bundle_sha256:'c'.repeat(64),targets:[{...targets[0],unit_key:unit.key}],units:[unit]};
+const unit={key:'fixture:2',kind:'image',source_visibility:'not_applicable',review_sha256:'b'.repeat(64),targets:[key],visuals:[{id:'figure'}],preview:'fixture/unit-002.jpg',extraction_state:'succeeded'};
+const bundle={schema_version:2,bundle_sha256:'c'.repeat(64),targets:[{...targets[0],unit_key:unit.key}],units:[unit]};
 function reviewed(){const session=policy.empty(bundle);session.text_reviews=store.append(session.text_reviews,targets[0],draft({state:'verified_text',checks:{compared_with_source:true,text_complete_for_region:true}}),bundle.targets);return session;}
-const scope=()=>({state:'ready_for_pack',reviewer:'AUTOMATED TEST FIXTURE',reason:'Own synthetic review',checks:{source_compared:true,text_scope_complete:true,structures_checked:true,exclusions_reviewed:true},selected_visuals:[],updated_at:'2026-10-22T10:00:00.000Z'});
+const scope=()=>({state:'ready_for_pack',reviewer:'AUTOMATED TEST FIXTURE',reason:'Own synthetic review',checks:{source_compared:true,text_scope_complete:true,structures_checked:true,exclusions_reviewed:true},selected_visuals:[],include_hidden_source:false,updated_at:'2026-10-22T10:00:00.000Z'});
 test('text verification alone never makes a unit ready',()=>{
   const result=policy.readiness(bundle,reviewed())[0];assert.equal(result.state,'needs_review');assert.ok(result.blockers.includes('unit_scope_not_reviewed'));
 });

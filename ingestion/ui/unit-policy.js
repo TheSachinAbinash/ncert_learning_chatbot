@@ -1,20 +1,23 @@
 (function(root,factory){
-  if(typeof module==='object'&&module.exports)module.exports=factory(require('./review-store.js'));
-  else root.UnitPolicy=factory(root.ReviewStore);
-})(globalThis,function(store){
+  if(typeof module==='object'&&module.exports)module.exports=factory(require('./review-store.js'),require('../../contracts/review-v2.schema.json'));
+  else root.UnitPolicy=factory(root.ReviewStore,root.ReviewContract);
+})(globalThis,function(store,contract){
   'use strict';
   const canonical=value=>JSON.stringify(value,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
   const copy=value=>JSON.parse(JSON.stringify(value));
   const require=(ok,message)=>{if(!ok)throw new Error(message);};
   const fields=(v,keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
   const checks=['source_compared','text_scope_complete','structures_checked','exclusions_reviewed'];
-  const empty=bundle=>({schema_version:1,kind:'job_review_session',bundle_sha256:bundle.bundle_sha256,text_reviews:store.empty(),unit_decisions:{schema_version:1,kind:'unit_readiness_reviews',bundle_sha256:bundle.bundle_sha256,records:[]}});
+  const version=contract.properties.schema_version.const,visibilities=contract.$defs.visibility.enum;
+  const empty=bundle=>({schema_version:version,kind:'job_review_session',bundle_sha256:bundle.bundle_sha256,text_reviews:store.empty(),unit_decisions:{schema_version:version,kind:'unit_readiness_reviews',bundle_sha256:bundle.bundle_sha256,records:[]}});
   function snapshot(unit,reviews){const latest=new Map(reviews.records.map(r=>[store.key(r),r.revisions.at(-1)]));return unit.targets.map(target=>({target,revision:copy(latest.get(target)||null)}));}
   function validateMembership(bundle){
+    require(bundle.schema_version===version,'Unsupported review bundle; reproject legacy checkpoints into a new version-2 workspace.');
     const units=new Map(bundle.units.map(u=>[u.key,u])),targets=new Map(bundle.targets.map(t=>[store.key(t),t])),referenced=new Set();
     require(units.size===bundle.units.length,'Duplicate review unit identity.');
     require(targets.size===bundle.targets.length,'Duplicate review target identity.');
     for(const [key,unit] of units){
+      require(visibilities.includes(unit.source_visibility)&&((unit.kind==='pptx')===(unit.source_visibility!=='not_applicable')),'Invalid or missing source visibility classification.');
       for(const ref of unit.targets){
         require(targets.has(ref)&&!referenced.has(ref),'Unknown or duplicate unit target reference.');
         require(targets.get(ref).unit_key===key,'Review target parent differs from its source unit.');referenced.add(ref);
@@ -26,18 +29,19 @@
   }
   function readiness(bundle,session){
     validateMembership(bundle);
-    require(fields(session,['schema_version','kind','bundle_sha256','text_reviews','unit_decisions'])&&session.schema_version===1&&session.kind==='job_review_session'&&/^[0-9a-f]{64}$/.test(session.bundle_sha256),'Unsupported job review session.');
+    require(fields(session,['schema_version','kind','bundle_sha256','text_reviews','unit_decisions'])&&session.schema_version===version&&session.kind==='job_review_session'&&/^[0-9a-f]{64}$/.test(session.bundle_sha256),'Unsupported job review session; export a version-2 session from a current workspace.');
     require(new TextEncoder().encode(canonical(session)).length<=2*1024*1024,'Review session exceeds 2 MiB.');
     store.validate(session.text_reviews,bundle.targets);
     const decisions=session.unit_decisions;
-    require(fields(decisions,['schema_version','kind','bundle_sha256','records'])&&decisions.schema_version===1&&decisions.kind==='unit_readiness_reviews'&&/^[0-9a-f]{64}$/.test(decisions.bundle_sha256),'Unsupported unit readiness format.');
+    require(fields(decisions,['schema_version','kind','bundle_sha256','records'])&&decisions.schema_version===version&&decisions.kind==='unit_readiness_reviews'&&/^[0-9a-f]{64}$/.test(decisions.bundle_sha256),'Unsupported unit readiness format.');
     require(Array.isArray(decisions.records)&&decisions.records.length<=250,'Invalid unit decision count.');
     const units=new Map(bundle.units.map(u=>[u.key,u])),records=new Map(),histories=new Map(session.text_reviews.records.map(r=>[store.key(r),r.revisions]));
     for(const record of decisions.records){
-      require(fields(record,['unit_key','unit_sha256','state','reviewer','reason','checks','text_review_snapshot','selected_visuals','updated_at','eligible_for_answer_index']),'Invalid unit review fields.');
+      require(fields(record,contract.$defs.scopeRecord.required),'Invalid unit review fields.');
       const unit=units.get(record.unit_key);require(unit&&!records.has(record.unit_key),'Unknown or duplicate reviewed unit.');
       require(record.unit_sha256===unit.review_sha256,'Unit extraction or preview changed since scope review.');
       require(['ready_for_pack','excluded'].includes(record.state)&&record.eligible_for_answer_index===false,'Invalid unit readiness state.');
+      require(typeof record.include_hidden_source==='boolean'&&(!record.include_hidden_source||(unit.source_visibility==='hidden'&&record.state==='ready_for_pack')),'Hidden-source inclusion requires a hidden unit and an included scope decision.');
       require(typeof record.reviewer==='string'&&Array.from(record.reviewer).length<=80&&Boolean(record.reviewer.trim())&&typeof record.reason==='string'&&Array.from(record.reason).length<=2000,'Unit reviewer or reason is invalid.');
       require(fields(record.checks,checks)&&Object.values(record.checks).every(v=>typeof v==='boolean'),'Invalid unit verification checks.');
       require(Array.isArray(record.selected_visuals)&&record.selected_visuals.every(v=>typeof v==='string'&&unit.visuals.some(x=>x.id===v))&&new Set(record.selected_visuals).size===record.selected_visuals.length,'Unknown or duplicate selected figure.');
@@ -51,6 +55,8 @@
     return bundle.units.map(unit=>{
       const record=records.get(unit.key),revisions=snapshot(unit,session.text_reviews),blockers=[];
       if(unit.extraction_state!=='succeeded')blockers.push('extraction_not_checkpointed');
+      if(unit.source_visibility==='unknown')blockers.push('source_visibility_unknown');
+      if(unit.source_visibility==='hidden'&&!record?.include_hidden_source)blockers.push('hidden_source_inclusion_required');
       if(!unit.preview)blockers.push('source_preview_missing');
       if(revisions.some(r=>!r.revision||!['verified_text','excluded'].includes(r.revision.state)))blockers.push('text_regions_need_review');
       if(!record)blockers.push('unit_scope_not_reviewed');

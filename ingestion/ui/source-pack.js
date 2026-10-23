@@ -21,13 +21,13 @@
       const texts=[];
       for(const key of unit.targets){const revision=latest.get(key),target=targets.get(key);if(revision?.state==='verified_text')texts.push({target_key:key,text:revision.text,raw_text:target.text,bbox:target.bbox,context:target.context,reviewer:revision.reviewer,revision:revision.revision,eligible_for_answer_index:false});}
       const chosen=new Set(decision?.selected_visuals||[]);
-      entries.push({unit_key:unit.key,source_id:unit.source.id,document_id:unit.document_id,source_unit_number:unit.unit_number,source_kind:unit.kind,source_preview:unit.preview,checkpoint_sha256:unit.checkpoint_sha256,readiness:row.state,text_spans:texts,figures:unit.visuals.filter(v=>chosen.has(v.id)),raw_table_candidates:unit.tables,source_authority:'unverified',eligible_for_answer_index:false});
+      entries.push({unit_key:unit.key,source_id:unit.source.id,document_id:unit.document_id,source_unit_number:unit.unit_number,source_kind:unit.kind,source_preview:unit.preview,source_visibility:unit.source_visibility,hidden_source_included:decision?.include_hidden_source||false,checkpoint_sha256:unit.checkpoint_sha256,readiness:row.state,text_spans:texts,figures:unit.visuals.filter(v=>chosen.has(v.id)),raw_table_candidates:unit.tables,source_authority:'unverified',eligible_for_answer_index:false});
     }
     require(cryptoAPI?.subtle,'Local hashing is unavailable in this browser. Export the review session and build the pack with the CLI.');
     const identity={title:title.trim(),version,mode,bundle_sha256:bundle.bundle_sha256,session};
     const bytes=await cryptoAPI.subtle.digest('SHA-256',new TextEncoder().encode(policy.canonical(identity)));
     const id=Array.from(new Uint8Array(bytes)).map(b=>b.toString(16).padStart(2,'0')).join('');
-    const pack={schema_version:1,kind:'ncert_source_pack',title:title.trim(),version,mode,content_id:`sha256:${id}`,source_material:material,review_session:session,readiness:report,entries,excluded_units:excluded,eligible_for_answer_index:false,answer_policy:'not_approved_for_answers'};
+    const pack={schema_version:bundle.schema_version,kind:'ncert_source_pack',title:title.trim(),version,mode,content_id:`sha256:${id}`,source_material:material,review_session:session,readiness:report,entries,excluded_units:excluded,eligible_for_answer_index:false,answer_policy:'not_approved_for_answers'};
     require(new TextEncoder().encode(JSON.stringify(pack)).length<=8*1024*1024,'Portable pack exceeds 8 MiB; select fewer units.');
     return pack;
   }

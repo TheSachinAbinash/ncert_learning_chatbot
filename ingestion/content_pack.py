@@ -13,6 +13,7 @@ from .jobs import DEFAULT_DB,JobStore
 from .render_slides import load_renderings
 from .review import read_json,review_key
 from .unit_review import build_bundle,canonical,empty_session,require,sha,validate_session
+from .review_contract import SCHEMA_VERSION
 
 MAX_PACK_BYTES=8*MIB
 
@@ -20,7 +21,7 @@ MAX_PACK_BYTES=8*MIB
 def source_material(snapshots,bundle,assets,renderings=None):
     require(sum(len(b) for b in assets.values())<=4*MIB,"Pack assets exceed 4 MiB; select fewer units.")
     # JSON strings preserve checkpoint byte canonicalization across Python/JavaScript (e.g. 1.0 versus 1).
-    material={"schema_version":1,"kind":"job_review_source_material","bundle_json":canonical(bundle),
+    material={"schema_version":SCHEMA_VERSION,"kind":"job_review_source_material","bundle_json":canonical(bundle),
         "job_snapshots_json":[canonical(j) for j in snapshots],"renderings_json":canonical(renderings or {}),
         "assets":[{"path":path,"sha256":hashlib.sha256(data).hexdigest(),"data_base64":base64.b64encode(data).decode("ascii")}
                   for path,data in sorted(assets.items())]}
@@ -45,8 +46,8 @@ def collect_source(store,jobs,renderings_root=None):
 
 def validate_source(material):
     fields={"schema_version","kind","bundle_json","job_snapshots_json","renderings_json","assets"}
-    require(isinstance(material,dict) and set(material)==fields and type(material["schema_version"]) is int and material["schema_version"]==1
-            and material["kind"]=="job_review_source_material","Unsupported pack source material.")
+    require(isinstance(material,dict) and set(material)==fields and type(material["schema_version"]) is int and material["schema_version"]==SCHEMA_VERSION
+            and material["kind"]=="job_review_source_material","Unsupported pack source material; reproject checkpoints into a version-2 workspace.")
     require(len(canonical(material).encode("utf-8"))<=MAX_PACK_BYTES,"Pack source material exceeds 8 MiB.")
     require(isinstance(material["job_snapshots_json"],list) and all(isinstance(j,str) for j in material["job_snapshots_json"])
             and isinstance(material["renderings_json"],str) and isinstance(material["bundle_json"],str),"Invalid pack source JSON fields.")
@@ -100,6 +101,7 @@ def entries_for(bundle,session,report):
         chosen=set(decisions.get(unit["key"],{}).get("selected_visuals",[]))
         entries.append({"unit_key":unit["key"],"source_id":unit["source"]["id"],"document_id":unit["document_id"],
             "source_unit_number":unit["unit_number"],"source_kind":unit["kind"],"source_preview":unit["preview"],
+            "source_visibility":unit['source_visibility'],"hidden_source_included":decisions.get(unit['key'],{}).get('include_hidden_source',False),
             "checkpoint_sha256":unit["checkpoint_sha256"],"readiness":row["state"],"text_spans":texts,
             "figures":[v for v in unit["visuals"] if v["id"] in chosen],"raw_table_candidates":unit["tables"],
             "source_authority":"unverified","eligible_for_answer_index":False})
@@ -116,7 +118,7 @@ def build_pack(material,session,*,title,version,mode="draft"):
         require(any(r["state"]=="ready_for_pack" for r in report),"Reviewed pack needs at least one included reviewed unit.")
     entries,excluded=entries_for(bundle,session,report)
     identity={"title":title.strip(),"version":version,"mode":mode,"bundle_sha256":bundle["bundle_sha256"],"session":session}
-    result={"schema_version":1,"kind":"ncert_source_pack","title":title.strip(),"version":version,"mode":mode,
+    result={"schema_version":SCHEMA_VERSION,"kind":"ncert_source_pack","title":title.strip(),"version":version,"mode":mode,
         "content_id":"sha256:"+sha(identity),"source_material":material,"review_session":session,
         "readiness":report,"entries":entries,"excluded_units":excluded,"eligible_for_answer_index":False,
         "answer_policy":"not_approved_for_answers"}
@@ -127,9 +129,9 @@ def build_pack(material,session,*,title,version,mode="draft"):
 def validate_pack(pack):
     fields={"schema_version","kind","title","version","mode","content_id","source_material","review_session","readiness",
             "entries","excluded_units","eligible_for_answer_index","answer_policy"}
-    require(isinstance(pack,dict) and set(pack)==fields and type(pack["schema_version"]) is int and pack["schema_version"]==1
+    require(isinstance(pack,dict) and set(pack)==fields and type(pack["schema_version"]) is int and pack["schema_version"]==SCHEMA_VERSION
             and pack["kind"]=="ncert_source_pack" and pack["eligible_for_answer_index"] is False
-            and pack["answer_policy"]=="not_approved_for_answers","Unsupported or falsely eligible source pack.")
+            and pack["answer_policy"]=="not_approved_for_answers","Unsupported or falsely eligible source pack; legacy packs require a version-2 rebuild and scope review.")
     expected=build_pack(pack["source_material"],pack["review_session"],title=pack["title"],version=pack["version"],mode=pack["mode"])
     require(pack==expected,"Pack entries, readiness, or identity differ from their source reviews.")
     return {"valid":True,"version":pack["version"],"mode":pack["mode"],"content_id":pack["content_id"],

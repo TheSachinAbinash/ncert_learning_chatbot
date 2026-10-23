@@ -212,9 +212,12 @@ def identify(path):
 def runtime_signature(config):
     names=["adapters.py", "pptx.py", "windows_ocr.ps1",'inspect_pdf.py','ocr.py']
     if config.get('vision'):names.extend(['vision_adapter.py','vision_protocol.py','jobs.py','unit_review.py'])
+    paths={name:Path(__file__).with_name(name) for name in names}
+    if config.get('vision'):
+        paths['review_contract.py']=Path(__file__).with_name('review_contract.py')
+        paths['contracts/review-v2.schema.json']=Path(__file__).resolve().parents[1]/'contracts/review-v2.schema.json'
     return {"adapter": ADAPTER_VERSION, "packages": {p: version(p) for p in ("Pillow", "pdfplumber", "pypdf", "pypdfium2")},
-            "code_sha256": {name: hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
-                            for name in names}, "config": config}
+            "code_sha256": {name: hashlib.sha256(path.read_bytes()).hexdigest() for name,path in paths.items()}, "config": config}
 
 
 def open_adapter(kind, data, config):

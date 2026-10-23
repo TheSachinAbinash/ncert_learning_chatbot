@@ -9,6 +9,7 @@ import re
 
 from .inspect_pdf import InspectionError, MIB
 from .review import review_key, validate_reviews
+from .review_contract import SCHEMA_VERSION,VISIBILITIES,SCOPE_FIELDS
 
 
 def require(condition, message):
@@ -39,12 +40,17 @@ def normalized(bounds,width=1,height=1):
 
 def validate_membership(bundle):
     """Check both directions of the unit/target graph, including table links."""
+    require(type(bundle.get('schema_version')) is int and bundle['schema_version']==SCHEMA_VERSION,
+            'Unsupported review bundle; reproject legacy checkpoints into a new version-2 workspace.')
     units={u['key']:u for u in bundle['units']}
     require(len(units)==len(bundle['units']),'Duplicate review unit identity.')
     targets={review_key(t):t for t in bundle['targets']}
     require(len(targets)==len(bundle['targets']),'Duplicate review target identity.')
     referenced=set()
     for key,unit in units.items():
+        visibility=unit.get('source_visibility')
+        require(visibility in VISIBILITIES and ((unit['kind']=='pptx')==(visibility!='not_applicable')),
+                'Invalid or missing source visibility classification.')
         for ref in unit['targets']:
             require(ref in targets and ref not in referenced,'Unknown or duplicate unit target reference.')
             require(targets[ref].get('unit_key')==key,'Review target parent differs from its source unit.')
@@ -61,7 +67,7 @@ def build_bundle(snapshots,renderings=None):
     renderings=renderings or {}
     require(isinstance(renderings,dict),"Invalid source rendering map.")
     used_renderings=set()
-    bundle={"schema_version":1,"kind":"job_source_review_bundle","units":[],"targets":[],"eligible_for_answer_index":False}
+    bundle={"schema_version":SCHEMA_VERSION,"kind":"job_source_review_bundle","units":[],"targets":[],"eligible_for_answer_index":False}
     seen=set()
     for job in snapshots:
         states={u["number"]:u for u in job["units"]}
@@ -76,7 +82,8 @@ def build_bundle(snapshots,renderings=None):
                   "source":copy.deepcopy(job["source"]),"document_id":job["document_id"],
                   "checkpoint_sha256":state["sha256"],"extraction_state":state["state"],
                   "error":state["error"],"preview":None,"preview_sha256":None,"targets":[],"tables":[],
-                  "visuals":[],"issues":[],"eligible_for_answer_index":False}
+                  "visuals":[],"issues":[],"source_visibility":"unknown" if job['format']=='pptx' else 'not_applicable',
+                  "eligible_for_answer_index":False}
             bundle["units"].append(page)
             if raw is None:
                 require(state["state"]!="succeeded","Successful unit has no saved checkpoint.")
@@ -86,6 +93,11 @@ def build_bundle(snapshots,renderings=None):
             if 'extraction_signature' in job:
                 require(raw['adapter_signature_sha256']==sha(job['extraction_signature']),'Checkpoint extraction signature differs from its job.')
             page["issues"]=list(raw["issues"])
+            if raw['kind']=='slide':
+                if 'hidden' in raw:
+                    require(type(raw['hidden']) is bool,'Invalid source slide visibility.')
+                    page['source_visibility']='hidden' if raw['hidden'] else 'visible'
+                if page['source_visibility']=='unknown':page['issues'].append('source_visibility_unknown')
             assets={a["name"]:a for a in raw["assets"]}
             if raw["preview"]:
                 require(raw["preview"] in assets,"Source preview is not a checkpointed asset.")
@@ -227,7 +239,7 @@ def empty_reviews():
 
 
 def empty_decisions(bundle):
-    return {"schema_version":1,"kind":"unit_readiness_reviews","bundle_sha256":bundle["bundle_sha256"],"records":[]}
+    return {"schema_version":SCHEMA_VERSION,"kind":"unit_readiness_reviews","bundle_sha256":bundle["bundle_sha256"],"records":[]}
 
 
 CHECKS={"source_compared","text_scope_complete","structures_checked","exclusions_reviewed"}
@@ -238,20 +250,23 @@ def readiness(bundle,reviews,decisions):
     validate_membership(bundle)
     validate_reviews(reviews,bundle["targets"])
     require(isinstance(decisions,dict) and set(decisions)=={"schema_version","kind","bundle_sha256","records"}
-        and type(decisions["schema_version"]) is int and decisions["schema_version"]==1
+        and type(decisions["schema_version"]) is int and decisions["schema_version"]==SCHEMA_VERSION
         and decisions["kind"]=="unit_readiness_reviews" and isinstance(decisions["bundle_sha256"],str)
         and bool(re.fullmatch(r"[0-9a-f]{64}",decisions["bundle_sha256"])),"Unsupported unit readiness format.")
     units={u["key"]:u for u in bundle["units"]}
     latest={review_key(r):r["revisions"][-1] for r in reviews["records"]}
     histories={review_key(r):r["revisions"] for r in reviews["records"]}
     decisions_by_key={};require(isinstance(decisions["records"],list) and len(decisions["records"])<=250,"Invalid unit decision count.")
-    fields={"unit_key","unit_sha256","state","reviewer","reason","checks","text_review_snapshot","selected_visuals","updated_at","eligible_for_answer_index"}
+    fields=SCOPE_FIELDS
     for record in decisions["records"]:
         require(isinstance(record,dict) and set(record)==fields,"Invalid unit review fields.")
         key=record["unit_key"]
         require(key in units and key not in decisions_by_key,"Unknown or duplicate reviewed unit.")
         require(record["unit_sha256"]==units[key]["review_sha256"],"Unit extraction or preview changed since scope review.")
         require(record["state"] in {"ready_for_pack","excluded"} and record["eligible_for_answer_index"] is False,"Invalid unit readiness state.")
+        require(type(record['include_hidden_source']) is bool and (not record['include_hidden_source'] or
+                units[key]['source_visibility']=='hidden' and record['state']=='ready_for_pack'),
+                'Hidden-source inclusion requires a hidden unit and an included scope decision.')
         require(all(isinstance(record[k],str) and len(record[k])<=limit for k,limit in (("reviewer",80),("reason",2000)))
                 and bool(record["reviewer"].strip()),"Unit reviewer or reason is invalid.")
         require(isinstance(record["checks"],dict) and set(record["checks"])==CHECKS
@@ -277,6 +292,9 @@ def readiness(bundle,reviews,decisions):
         revisions=[{"target":ref,"revision":latest.get(ref)} for ref in page["targets"]]
         unresolved=[r for r in revisions if r["revision"] is None or r["revision"]["state"] not in {"verified_text","excluded"}]
         if page["extraction_state"]!="succeeded":blockers.append("extraction_not_checkpointed")
+        if page['source_visibility']=='unknown':blockers.append('source_visibility_unknown')
+        if page['source_visibility']=='hidden' and not (record and record['include_hidden_source']):
+            blockers.append('hidden_source_inclusion_required')
         if not page["preview"]:blockers.append("source_preview_missing")
         if unresolved:blockers.append("text_regions_need_review")
         if not record:blockers.append("unit_scope_not_reviewed")
@@ -294,7 +312,7 @@ def readiness(bundle,reviews,decisions):
 
 def validate_session(session,bundle):
     require(isinstance(session,dict) and set(session)=={"schema_version","kind","bundle_sha256","text_reviews","unit_decisions"}
-            and type(session["schema_version"]) is int and session["schema_version"]==1 and session["kind"]=="job_review_session"
+            and type(session["schema_version"]) is int and session["schema_version"]==SCHEMA_VERSION and session["kind"]=="job_review_session"
             and isinstance(session["bundle_sha256"],str) and bool(re.fullmatch(r"[0-9a-f]{64}",session["bundle_sha256"])),
             "Unsupported job review session.")
     require(len(canonical(session).encode("utf-8"))<=2*MIB,"Review session exceeds 2 MiB.")
@@ -302,5 +320,5 @@ def validate_session(session,bundle):
 
 
 def empty_session(bundle):
-    return {"schema_version":1,"kind":"job_review_session","bundle_sha256":bundle["bundle_sha256"],
+    return {"schema_version":SCHEMA_VERSION,"kind":"job_review_session","bundle_sha256":bundle["bundle_sha256"],
             "text_reviews":empty_reviews(),"unit_decisions":empty_decisions(bundle)}

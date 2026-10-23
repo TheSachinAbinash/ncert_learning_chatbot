@@ -9,7 +9,7 @@
     const targets=new Map(bundle.targets.map(t=>[store.key(t),t])),drafts=new Map(),scopeDrafts=new Map(),selection=new Map();
     const stateLabels={corrected_pending_review:'Awaiting text review',verified_text:'Text verified',needs_correction:'Needs correction',excluded:'Excluded'};
     let session=policy.copy(options.initialSession||policy.empty(bundle)),unit=null,persistent=true,lastReviewer='',message='';
-    const storageKey='ncert.source-studio.job-review.v1:'+Array.from(new Set(bundle.units.map(u=>u.job_id))).sort().join('|');
+    const storageKey='ncert.source-studio.job-review.v2:'+Array.from(new Set(bundle.units.map(u=>u.job_id))).sort().join('|');
     policy.readiness(bundle,session);
     try{const saved=localStorage.getItem(storageKey);if(saved)session=policy.merge(session,JSON.parse(saved),bundle);}
     catch(_){persistent=false;message='An incompatible browser copy was preserved untouched. New decisions remain in memory; export a session to keep them.';}
@@ -72,12 +72,16 @@
       if(unit.visuals.length)section.append(make('p','Choose original visual regions to retain in the pack. Unselected regions remain in the raw source record. No diagram is generated or scientifically certified.','field-help'));
       const fields=make('div',undefined,'review-fields'),reviewer=make('input'),reason=make('textarea');reviewer.maxLength=80;reviewer.value=value?.reviewer||lastReviewer;reason.rows=2;reason.maxLength=2000;reason.value=value?.reason||'';field(fields,'Unit reviewer',reviewer);field(fields,'Scope notes / reason for exclusion',reason);section.append(fields);
       const checks=make('fieldset',undefined,'verification-checks');checks.append(make('legend','Before marking this unit ready'));
+      const includeHidden=make('input');includeHidden.type='checkbox';includeHidden.checked=value?.include_hidden_source||false;
+      if(unit.source_visibility==='hidden'){const label=make('label');label.append(includeHidden,make('span','Include this hidden source slide in lookup.'));checks.append(label);}
+      if(unit.source_visibility==='unknown')section.append(make('p','Slide visibility is unknown. Re-extract the source before including this unit, or exclude it with a reason.','field-help'));
       const controls={};for(const [key,label] of [['source_compared','I compared the complete source preview.'],['text_scope_complete','The text regions cover the intended content, notation, and reading order.'],['structures_checked','I checked table relationships and visual content against the source.'],['exclusions_reviewed','I reviewed omissions, duplicate alternatives, and excluded content.']]){const input=make('input');input.type='checkbox';input.checked=value?.checks[key]||false;const l=make('label');l.append(input,make('span',label));checks.append(l);controls[key]=input;}section.append(checks);
-      function draftValue(){return {reviewer:reviewer.value,reason:reason.value,selected_visuals:visualInputs.filter(([i])=>i.checked).map(([,id])=>id),checks:Object.fromEntries(Object.entries(controls).map(([k,i])=>[k,i.checked]))};}
+      function draftValue(){return {reviewer:reviewer.value,reason:reason.value,selected_visuals:visualInputs.filter(([i])=>i.checked).map(([,id])=>id),include_hidden_source:unit.source_visibility==='hidden'&&includeHidden.checked,checks:Object.fromEntries(Object.entries(controls).map(([k,i])=>[k,i.checked]))};}
       function edit(clear){if(clear)Object.values(controls).forEach(i=>i.checked=false);scopeDrafts.set(unit.key,draftValue());}
       reviewer.oninput=reason.oninput=()=>edit(true);visualInputs.forEach(([input])=>input.onchange=()=>edit(true));Object.values(controls).forEach(input=>input.onchange=()=>edit(false));
+      includeHidden.onchange=()=>edit(true);
       function save(state){
-        const draft=draftValue();if(state==='excluded'){draft.checks=Object.fromEntries(Object.keys(controls).map(k=>[k,false]));draft.selected_visuals=[];}
+        const draft=draftValue();if(state==='excluded'){draft.checks=Object.fromEntries(Object.keys(controls).map(k=>[k,false]));draft.selected_visuals=[];draft.include_hidden_source=false;}
         session=policy.saveScope(session,bundle,unit,{...draft,state,updated_at:new Date().toISOString()});scopeDrafts.delete(unit.key);message='Unit scope decision saved. Pack readiness is separate from answer approval.';persist();render();
       }
       const actions=make('div',undefined,'review-actions');actions.append(button('Mark ready for pack',()=>{if(unit.targets.some(k=>drafts.has(k)))throw new Error('Save or discard this unit’s unsaved text before reviewing its scope.');save('ready_for_pack');},'button primary'),button('Exclude unit',()=>save('excluded')),button('Reopen unit review',()=>{session=policy.copy(session);session.unit_decisions.records=session.unit_decisions.records.filter(r=>r.unit_key!==unit.key);scopeDrafts.delete(unit.key);persist();render();},'text-button'),button('Discard scope draft',()=>{scopeDrafts.delete(unit.key);render();},'text-button'));section.append(actions);

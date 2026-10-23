@@ -11,6 +11,7 @@ from .render_slides import load_renderings
 from .unit_review import build_bundle,empty_session,validate_session
 from .content_pack import source_material
 from .review import read_json
+from .review_contract import browser_contract
 
 
 def build_workspace(store, jobs, output, *, renderings_root=None, session_path=None):
@@ -41,6 +42,7 @@ def build_workspace(store, jobs, output, *, renderings_root=None, session_path=N
         raise InspectionError("Ambiguous job-workspace data slot.")
     html = template.replace("__JOB_DATA__",payload)
     assets = {name:(ui/name).read_bytes() for name in ("workbench.css","jobs.css","review-store.js","unit-policy.js","source-pack.js","unit-review-ui.js","jobs-view.js")}
+    assets['review-contract.js']=browser_contract()
     retained = sum(p.stat().st_size for p in output.rglob("*") if p.is_file())
     total = retained + len(html.encode("utf-8")) + sum(len(b) for b in assets.values())
     if total > 8*MIB:

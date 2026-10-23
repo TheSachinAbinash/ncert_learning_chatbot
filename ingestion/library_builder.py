@@ -74,7 +74,7 @@ def build(pack,catalog,output):
         workspace=Path(directory).resolve();require(workspace.is_relative_to(output.parent),'Invalid library staging directory.')
         temporary=workspace/'library.sqlite3';connection=sqlite3.connect(temporary)
         try:
-            connection.executescript(f'''PRAGMA application_id={APPLICATION_ID}; PRAGMA user_version=1;
+            connection.executescript(f'''PRAGMA application_id={APPLICATION_ID}; PRAGMA user_version=2;
                 CREATE TABLE metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL);
                 CREATE TABLE spans(id TEXT PRIMARY KEY,unit_key TEXT NOT NULL,text TEXT NOT NULL,data TEXT NOT NULL,sha256 TEXT NOT NULL);
                 CREATE TABLE units(id TEXT PRIMARY KEY,data TEXT NOT NULL,sha256 TEXT NOT NULL);
@@ -86,6 +86,7 @@ def build(pack,catalog,output):
                 mapping=mapped[entry['unit_key']];book=books[mapping['book_id']];chapter=chapters[(book['id'],mapping['chapter_id'])]
                 source={**book,'chapter_id':chapter['id'],'chapter_title':chapter['title'],
                         'physical_unit_number':entry['source_unit_number'],'source_kind':entry['source_kind'],
+                        'source_visibility':entry['source_visibility'],'hidden_source_included':entry['hidden_source_included'],
                         'printed_page_label':mapping['printed_page_label'],'unit_key':entry['unit_key'],'source_authority':'unverified'}
                 unit_data={'unit_key':entry['unit_key'],'source':source,'source_preview':entry['source_preview'],
                            'figures':entry['figures'],'raw_table_candidates':entry['raw_table_candidates'],

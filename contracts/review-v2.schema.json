@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Source review version 2: changed fields and scope decisions",
+  "description": "Structural contract for the R1 changes. Validators also enforce graph membership, checksums and review policy.",
+  "type": "object",
+  "required": ["schema_version", "kind", "units", "targets", "eligible_for_answer_index", "bundle_sha256"],
+  "properties": {
+    "schema_version": {"const": 2},
+    "kind": {"const": "job_source_review_bundle"},
+    "eligible_for_answer_index": {"const": false},
+    "units": {"type": "array", "items": {"$ref": "#/$defs/unit"}},
+    "targets": {"type": "array", "items": {"type": "object", "required": ["unit_key"], "properties": {"unit_key": {"type": "string"}}}},
+    "bundle_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  },
+  "$defs": {
+    "visibility": {"enum": ["visible", "hidden", "unknown", "not_applicable"]},
+    "unit": {
+      "type": "object", "required": ["key", "kind", "source_visibility", "targets"],
+      "properties": {"key": {"type": "string"}, "kind": {"enum": ["pdf", "image", "pptx"]}, "source_visibility": {"$ref": "#/$defs/visibility"}, "targets": {"type": "array", "uniqueItems": true, "items": {"type": "string"}}}
+    },
+    "scopeRecord": {
+      "type": "object", "additionalProperties": false,
+      "required": ["unit_key", "unit_sha256", "state", "reviewer", "reason", "checks", "text_review_snapshot", "selected_visuals", "include_hidden_source", "updated_at", "eligible_for_answer_index"],
+      "properties": {
+        "unit_key": {"type": "string"}, "unit_sha256": {"type": "string"},
+        "state": {"enum": ["ready_for_pack", "excluded"]},
+        "reviewer": {"type": "string", "minLength": 1, "maxLength": 80},
+        "reason": {"type": "string", "maxLength": 2000},
+        "checks": {"type": "object"}, "text_review_snapshot": {"type": "array"},
+        "selected_visuals": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+        "include_hidden_source": {"type": "boolean"}, "updated_at": {"type": "string"},
+        "eligible_for_answer_index": {"const": false}
+      }
+    }
+  }
+}

@@ -32,6 +32,7 @@ def scope(bundle,reviews,unit=None):
         "checks":{"source_compared":True,"text_scope_complete":True,"structures_checked":True,"exclusions_reviewed":True},
         "text_review_snapshot":[{"target":k,"revision":copy.deepcopy(latest.get(k))} for k in unit["targets"]],
         "selected_visuals":[],"updated_at":"2026-10-22T10:00:00.000Z","eligible_for_answer_index":False})
+    decisions['records'][0]['include_hidden_source']=False
     return decisions
 
 

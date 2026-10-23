@@ -44,7 +44,7 @@ class Library:
         require(self.path.is_file() and 0<self.path.stat().st_size<=MAX_LIBRARY_BYTES,"Missing or oversized study library.")
         with self.connection() as connection:
             require(connection.execute('PRAGMA application_id').fetchone()[0]==APPLICATION_ID
-                    and connection.execute('PRAGMA user_version').fetchone()[0]==1,"Unsupported study library.")
+                    and connection.execute('PRAGMA user_version').fetchone()[0]==2,"Unsupported study library; rebuild legacy libraries from version-2 reviewed packs with explicit source visibility.")
             require(connection.execute('PRAGMA quick_check').fetchone()[0]=='ok',"Study library integrity check failed.")
             meta={r['key']:json.loads(r['value']) for r in connection.execute('SELECT * FROM metadata')}
             require(set(meta)=={'descriptor','catalog','library_id'},"Invalid library metadata.")
