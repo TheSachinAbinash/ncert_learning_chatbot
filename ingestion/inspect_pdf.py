@@ -74,13 +74,15 @@ def area_fraction(regions: list, width: float, height: float) -> float:
     return round(area / (width * height), 4) if width * height > 0 else 0.0
 
 
-def inspect_page(page, reference_text: str) -> dict:
+def inspect_page(page, reference_text: str, *, origin=(0,0)) -> dict:
+    ox,oy=origin
+    def relative(rect):return [rect[0]-ox,rect[1]-oy,rect[2]-ox,rect[3]-oy]
     text = page.extract_text() or ""
     words = page.extract_words()
     # Keep canonical text intact. The lower band is excluded only from this
     # heuristic so a repeated footer cannot make a scanned body look complete.
-    body_words = [w for w in words if w["top"] < page.height * 0.90]
-    regions = [[r["x0"], r["top"], r["x1"], r["bottom"]] for r in page.images]
+    body_words = [w for w in words if w["top"]-oy < page.height * 0.90]
+    regions = [relative([r["x0"], r["top"], r["x1"], r["bottom"]]) for r in page.images]
     flags = ["unverified_reading_order"]
     if len(body_words) < 25:
         flags.append("sparse_body_text")
@@ -92,13 +94,13 @@ def inspect_page(page, reference_text: str) -> dict:
     if " ".join(text.split()) != " ".join(reference_text.split()):
         flags.append("extractors_disagree")
     sizes = [c["size"] for c in page.chars if c.get("text", "").strip()
-             and c["top"] < page.height * 0.90]
+             and c["top"]-oy < page.height * 0.90]
     if sizes and min(sizes) < statistics.median(sizes) * 0.8:
         flags.append("small_positioned_glyphs_require_review")
     tables = []
     try:
         for table in page.find_tables():
-            tables.append({"bbox": list(table.bbox), "rows": table.extract()})
+            tables.append({"bbox": relative(table.bbox), "rows": table.extract()})
         if tables:
             flags.append("table_structure_requires_review")
     except Exception as error:
@@ -118,9 +120,9 @@ def inspect_page(page, reference_text: str) -> dict:
         "reference_text": reference_text,
         "word_count": len(words),
         "body_word_count": len(body_words),
-        "words": [{"text": w["text"], "bbox": [w["x0"], w["top"], w["x1"], w["bottom"]]}
+        "words": [{"text": w["text"], "bbox": relative([w["x0"], w["top"], w["x1"], w["bottom"]])}
                   for w in words],
-        "characters": [{"text": c["text"], "bbox": [c["x0"], c["top"], c["x1"], c["bottom"]],
+        "characters": [{"text": c["text"], "bbox": relative([c["x0"], c["top"], c["x1"], c["bottom"]]),
                         "font_size": c["size"]} for c in page.chars],
         "raster_regions": regions,
         "raster_coverage": area_fraction(regions, page.width, page.height),

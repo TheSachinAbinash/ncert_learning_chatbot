@@ -11,6 +11,7 @@ from PIL import Image, ImageOps
 
 from .inspect_pdf import InspectionError, MAX_PAGES, MAX_SOURCE_BYTES, inspect_page
 from .ocr import OcrUnavailable, WindowsOcr, map_candidate
+from .region_inputs import image_region,pdf_geometry,pdf_region,signature as region_signature
 
 ADAPTER_VERSION = "local-units-v1"
 MAX_PIXELS = 24_000_000
@@ -119,8 +120,13 @@ class ImageAdapter:
         self.image.close()
 
     def vision_pixels(self, number):
+        """Historical whole-page preparation, retained only for comparison."""
         if number!=1:raise InspectionError("Image unit is outside the source.")
         pixels=self.image.copy();pixels.thumbnail((2400,2400));return pixels
+
+    def vision_region(self,number,bounds):
+        if number!=1:raise InspectionError('Image unit is outside the source.')
+        return image_region(self.image,self.metadata,bounds)
 
 
 class PdfAdapter:
@@ -150,11 +156,14 @@ class PdfAdapter:
             raise InspectionError("PDF unit is outside the source.")
         page = self.native.pages[number - 1]
         try:
-            native = inspect_page(page, self.reference.pages[number - 1].extract_text() or "")
             rendered = self.rendered[number - 1]
             try:
+                geometry=pdf_geometry(rendered,self.reference.pages[number-1],page)
+                viewport=geometry['native_viewport']
+                visible=page if list(page.bbox)==viewport else page.crop(tuple(viewport),strict=False)
+                native = inspect_page(visible, self.reference.pages[number - 1].extract_text() or "",origin=viewport[:2])
                 width, height = rendered.get_size()
-                if abs(width - page.width) > .5 or abs(height - page.height) > .5:
+                if abs(width - visible.width) > .5 or abs(height - visible.height) > .5:
                     raise InspectionError("PDF renderer/extractor geometry differs.")
                 bitmap = rendered.render(scale=min(3, 2400 / max(width, height)))
                 try:
@@ -167,7 +176,10 @@ class PdfAdapter:
                 result = unit(number, "pdf_page", width, height)
                 result["native_units"] = "PDF_points"
                 result["native"] = native  # Original PDF-point geometry stays explicitly labeled.
-                result["native_coordinate_system"] = "PDF points, origin top-left"
+                result["native_coordinate_system"] = "PDF points, displayed CropBox top-left"
+                result['source_geometry']=geometry
+                native['coordinate_system']=result['native_coordinate_system']
+                native['reference_text_scope']='full MediaBox; may include content outside displayed CropBox'
                 result["blocks"] = [{"id": "native-page", "kind": "text", "bbox": [0, 0, 1, 1],
                                      "text": native["native_text"], "eligible_for_answer_index": False}]
                 result["ocr"] = ocr_image(image, self.config)
@@ -187,12 +199,19 @@ class PdfAdapter:
         self.rendered.close()
 
     def vision_pixels(self, number):
+        """Historical whole-page preparation, retained only for comparison."""
         if not 1<=number<=self.count:raise InspectionError("PDF unit is outside the source.")
         page=self.rendered[number-1]
         try:
             width,height=page.get_size();bitmap=page.render(scale=min(3,2400/max(width,height)))
             try:return bitmap.to_pil().convert('RGB')
             finally:bitmap.close()
+        finally:page.close()
+
+    def vision_region(self,number,bounds):
+        if not 1<=number<=self.count:raise InspectionError('PDF unit is outside the source.')
+        page=self.rendered[number-1]
+        try:return pdf_region(page,pdf_geometry(page,self.reference.pages[number-1],self.native.pages[number-1]),bounds)
         finally:page.close()
 
 
@@ -210,13 +229,15 @@ def identify(path):
 
 
 def runtime_signature(config):
-    names=["adapters.py", "pptx.py", "windows_ocr.ps1",'inspect_pdf.py','ocr.py']
+    names=["adapters.py", "pptx.py", "windows_ocr.ps1",'inspect_pdf.py','ocr.py','region_inputs.py']
     if config.get('vision'):names.extend(['vision_adapter.py','vision_protocol.py','jobs.py','unit_review.py'])
     paths={name:Path(__file__).with_name(name) for name in names}
     if config.get('vision'):
         paths['review_contract.py']=Path(__file__).with_name('review_contract.py')
         paths['contracts/review-v2.schema.json']=Path(__file__).resolve().parents[1]/'contracts/review-v2.schema.json'
-    return {"adapter": ADAPTER_VERSION, "packages": {p: version(p) for p in ("Pillow", "pdfplumber", "pypdf", "pypdfium2")},
+    import pypdfium2 as pdfium
+    return {"adapter": ADAPTER_VERSION, "packages": {p: version(p) for p in ("Pillow", "pdfplumber", "pdfminer.six", "pypdf", "pypdfium2")},
+            'pdfium_version':pdfium.PDFIUM_INFO.version,'vision_preparation':region_signature() if config.get('vision') else None,
             "code_sha256": {name: hashlib.sha256(path.read_bytes()).hexdigest() for name,path in paths.items()}, "config": config}
 
 

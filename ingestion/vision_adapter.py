@@ -2,15 +2,14 @@
 
 import copy
 import hashlib
-import io
 import json
-import math
 import re
 import time
 from urllib.parse import urlparse
 
 from .unit_review import canonical,require,sha,normalized
 from .vision_protocol import PROMPT,SCHEMA,OPTIONS,identity,local_api,validate_answer
+from .region_inputs import RECIPE_ID,signature as preparation_signature
 
 
 def make_plan(model,*,base='http://127.0.0.1:11435',policy='gaps',regions=None):
@@ -67,27 +66,34 @@ class VisionAdapter:
         gap=result['kind']=='image' or len(text.split())<25 or bool(set(result['issues']) & {
             'encoding_anomaly','extractors_disagree','raster_regions_require_review','sparse_body_text'})
         selected=bool(regions) and (bool(explicit) or self.plan['policy']=='always' or gap)
-        result['vision']={'schema_version':1,'status':'recognized_unverified' if selected else 'not_requested_for_unit',
+        result['vision']={'schema_version':2,'status':'recognized_unverified' if selected else 'not_requested_for_unit',
                           'identity':copy.deepcopy(self.plan['identity']),'policy':self.plan['policy'],'candidates':[],
                           'eligible_for_answer_index':False}
         if not selected:return result,assets
-        pixels=None
-        try:
-            for index,bounds in enumerate(regions,1):
-                stage=f'vision-{index:02d}'
-                cached=self.read_stage(number,stage)
-                if cached:candidate=cached[0]
-                else:
-                    candidate=self.recover(number,index,bounds,assets[result['preview']])
-                    if candidate is None:
-                        if pixels is None:pixels=self.native.vision_pixels(number)
-                        candidate=self.recognize(number,index,bounds,pixels,assets[result['preview']])
-                    self.write_stage(number,stage,candidate,{})
-                result['vision']['candidates'].append(candidate)
-                result['issues'].extend(flag for flag in candidate['flags'] if flag not in result['issues'])
-        finally:
-            if pixels is not None:pixels.close()
+        for index,bounds in enumerate(regions,1):
+            stage=f'vision-{index:02d}'
+            cached=self.read_stage(number,stage)
+            if cached:
+                candidate=cached[0]
+                self.check_preparation_request(candidate['request'],number,bounds,assets[result['preview']])
+            else:
+                candidate=self.recover(number,index,bounds,assets[result['preview']])
+                if candidate is None:candidate=self.recognize(number,index,bounds,assets[result['preview']])
+                self.write_stage(number,stage,candidate,{})
+            result['vision']['candidates'].append(candidate)
+            result['issues'].extend(flag for flag in candidate['flags'] if flag not in result['issues'])
         return result,assets
+
+    def check_preparation_request(self,request,number,bounds,preview):
+        preparation=request.get('preparation')
+        require(request.get('request_version')==2 and isinstance(preparation,dict)
+                and preparation.get('recipe_id')==RECIPE_ID and preparation.get('limits')==preparation_signature(),
+                'Vision preparation recipe changed; create a new job instead of reusing old pixels.')
+        require(request['requested_bbox']==bounds and request['identity']==self.plan['identity']
+                and request['unit_number']==number and request['source_preview_sha256']==hashlib.sha256(preview).hexdigest()
+                and preparation['requested_bbox']==bounds and request['bbox']==preparation['bbox']
+                and request['input_png_sha256']==preparation['input_png_sha256'],
+                'Completed vision attempt differs from its requested source region.')
 
     def recover(self,number,index,bounds,preview):
         prefix=f'vision-{index:02d}-attempt-'
@@ -96,9 +102,7 @@ class VisionAdapter:
             audit,_=self.read_stage(number,stage['name'])
             if audit['status']!='completed_unverified':continue
             request=audit['request']
-            require(request['requested_bbox']==bounds and request['identity']==self.plan['identity']
-                    and request['unit_number']==number and request['source_preview_sha256']==hashlib.sha256(preview).hexdigest(),
-                    'Completed vision attempt differs from the requested source region.')
+            self.check_preparation_request(request,number,bounds,preview)
             return self.candidate(audit,stage['name'])
         return None
 
@@ -113,28 +117,24 @@ class VisionAdapter:
                 'request':request,'answer':answer,'raw_response_json':audit['raw_response_json'],'attempt_stage':stage,
                 'wall_seconds':audit['wall_seconds'],'flags':flags,'eligible_for_answer_index':False}
 
-    def recognize(self,number,index,bounds,pixels,preview):
+    def recognize(self,number,index,bounds,preview):
         prefix=f'vision-{index:02d}-attempt-'
         previous=[s for s in self.list_stages(number) if s['name'].startswith(prefix)]
         require(len(previous)<50,'Vision region reached its fifty-attempt limit; create a new job.')
         attempt=len(previous)+1;stage=prefix+f'{attempt:02d}'
-        x0,y0,x1,y1=bounds
-        crop_box=[math.floor(x0*pixels.width),math.floor(y0*pixels.height),math.ceil(x1*pixels.width),math.ceil(y1*pixels.height)]
-        actual=[crop_box[0]/pixels.width,crop_box[1]/pixels.height,crop_box[2]/pixels.width,crop_box[3]/pixels.height]
-        cropped=pixels.crop(crop_box)
-        try:
-            buffer=io.BytesIO();cropped.save(buffer,format='PNG');image=buffer.getvalue();size=[cropped.width,cropped.height]
-        finally:cropped.close()
-        request={'unit_number':number,'region_id':f'vision-{index:02d}','requested_bbox':bounds,'bbox':actual,
-                 'render_size':[pixels.width,pixels.height],'crop_pixels':crop_box,'input_size':size,
-                 'input_png_sha256':hashlib.sha256(image).hexdigest(),'source_preview_sha256':hashlib.sha256(preview).hexdigest(),
+        request={'request_version':2,'unit_number':number,'region_id':f'vision-{index:02d}','requested_bbox':bounds,
+                 'preparation':None,'preparation_recipe':preparation_signature(),
+                 'source_preview_sha256':hashlib.sha256(preview).hexdigest(),
                  'identity':copy.deepcopy(self.plan['identity']),'prompt_sha256':sha(PROMPT),'schema_sha256':sha(SCHEMA),
                  'options':copy.deepcopy(OPTIONS),'eligible_for_answer_index':False}
         started=time.perf_counter();raw=None
         audit={'unit_number':number,'status':'failed','request':request,'raw_response_json':None,
                'eligible_for_answer_index':False}
         try:
-            require(len(image)<=2*1024*1024,'Vision region PNG exceeds 2 MiB; select a smaller source crop.')
+            image,preparation=self.native.vision_region(number,bounds)
+            request.update(preparation=preparation,**{k:preparation[k] for k in
+                ['bbox','render_size','crop_pixels','input_size','input_png_sha256']})
+            audit['preparation_wall_seconds']=round(time.perf_counter()-started,4)
             self.check_identity()
             import base64
             raw=local_api(self.plan['endpoint'],'/api/chat',{'model':self.plan['identity']['model'],

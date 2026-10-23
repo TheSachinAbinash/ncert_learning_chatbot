@@ -73,9 +73,31 @@ class VisionJobTests(unittest.TestCase):
         with patch.object(self.store,'write_stage',side_effect=interrupt),patch('ingestion.vision_adapter.local_api',return_value=response()),self.assertRaises(KeyboardInterrupt):
             self.store.run(job)
         with (patch('ingestion.vision_adapter.local_api',side_effect=AssertionError('Inference repeated')),
+              patch('ingestion.adapters.ImageAdapter.vision_region',side_effect=AssertionError('Pixels prepared again')),
               patch('ingestion.vision_adapter.identity',side_effect=AssertionError('Server contacted'))):
             result=self.store.run(job)
         self.assertEqual(result['state'],'awaiting_review');self.assertEqual(result['units'][0]['attempts'],2)
+
+    def test_preparation_failure_retains_native_and_attempt_audit_without_inference(self):
+        job=self.create()
+        with (patch('ingestion.adapters.ImageAdapter.vision_region',side_effect=InspectionError('source pixel budget')),
+              patch('ingestion.vision_adapter.local_api') as api):
+            result=self.store.run(job)
+        self.assertEqual(result['units'][0]['state'],'failed');api.assert_not_called()
+        self.assertIsNotNone(self.store.read_stage(job,1,'native'))
+        audit=self.store.read_stage(job,1,'vision-01-attempt-01')[0]
+        self.assertIsNone(audit['request']['preparation']);self.assertEqual(audit['request']['request_version'],2)
+        self.assertIn('source pixel budget',audit['error'])
+        with patch('ingestion.vision_adapter.local_api',return_value=response()) as api:
+            self.assertEqual(self.store.run(job,retry_failed=True)['state'],'awaiting_review');self.assertEqual(api.call_count,1)
+
+    def test_changed_preparation_cannot_reuse_a_saved_job(self):
+        job=self.create()
+        with patch('ingestion.vision_adapter.local_api',return_value=response()):self.store.run(job)
+        with (patch('ingestion.region_inputs.PDF_SCALE',5),
+              patch('ingestion.vision_adapter.local_api',side_effect=AssertionError('Inference repeated')),
+              self.assertRaisesRegex(InspectionError,'runtime')):
+            self.store.run(job)
 
     def test_changed_model_truncated_output_and_duplicate_fields_cannot_become_candidates(self):
         for kind in ['model','truncated','duplicate']:
