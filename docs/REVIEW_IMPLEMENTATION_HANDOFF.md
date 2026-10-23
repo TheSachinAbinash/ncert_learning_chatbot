@@ -1,6 +1,6 @@
 # Implementation handoff from the 23 October 2026 review
 
-Status, updated after the owner authorized implementation: **R1 and R2 implemented and locally validated; R3–R5 pending; R6 preflight started, physical-device testing pending**. See [the progress record](REVIEW_IMPLEMENTATION_PROGRESS.md), [R2 evidence and limits](INGESTION_REGION_INPUTS.md), and [version-2 migration rules](REVIEW_CONTRACT_V2.md). The requirements below remain the current execution supplement to [the implementation plan](IMPLEMENTATION_PLAN.md). They supersede the suggestion to proceed directly from phase eight to another model benchmark. Synthetic/reprojection results do not establish corpus accuracy or device feasibility.
+Status, updated after the owner authorized implementation: **R1–R3 backend work implemented and locally validated; R4–R5 pending; R6 preflight started, physical-device testing pending**. See [the progress record](REVIEW_IMPLEMENTATION_PROGRESS.md), [canonical content contracts/evidence](CANONICAL_CONTENT.md), [R2 evidence and limits](INGESTION_REGION_INPUTS.md), and [version-2 migration rules](REVIEW_CONTRACT_V2.md). The requirements below remain the current execution supplement to [the implementation plan](IMPLEMENTATION_PLAN.md). They supersede the suggestion to proceed directly from phase eight to another model benchmark. Synthetic/reprojection results do not establish corpus accuracy or device feasibility.
 
 ## Scope and constraints
 
@@ -59,7 +59,7 @@ Regression cases: terms far apart, repeated common terms, a better later match c
 
 ## R2 — Source-resolution region inputs
 
-Implemented; preserve these requirements as regression obligations. The [R2 report](INGESTION_REGION_INPUTS.md) records transforms, bounds, retry behavior, the fixed old/new Qwen/Gemma diagnostic, and the remaining R4/R5/R6 limits. R3 is the next implementation item.
+Implemented; preserve these requirements as regression obligations. The [R2 report](INGESTION_REGION_INPUTS.md) records transforms, bounds, retry behavior, the fixed old/new Qwen/Gemma diagnostic, and the remaining R4/R5/R6 limits. The subsequent R3 implementation is recorded below; R4 is now next.
 
 For images, apply the established orientation/alpha transform, crop original pixels, then resize only that region to the chosen input budget. For PDFs, render the chosen source rectangle directly at the selected resolution, or use an equivalent bounded method that preserves its detail. Do not render an enormous full page just to retain one small equation. Keep review thumbnails separate from model/evaluation inputs.
 
@@ -70,6 +70,8 @@ Acceptance cases include a high-resolution scan with small notation, an edge reg
 Compare the old preparation route and the new route on fixed regions with the same model/settings. Distinguish gains from extra source pixels from gains attributable to model choice. Do not use an upscaled 1100-pixel preview as a substitute for a full-resolution source.
 
 ## R3 — Canonical content through review and lookup
+
+Implemented as backend/CLI/shared validation contracts; preserve the requirements below as regression obligations. [The canonical guide](CANONICAL_CONTENT.md) records the wrapper/source-pack/library/lookup versions, original PDF/image/PPTX evidence, review/coverage/identity rules, and UI integration requirements. Existing version-2 readers remain supported; canonical editing and visual acceptance remain in the UI workstream. R4 is next, using logical source/block identities without resetting physical page numbers or silently reusing stale extraction/review fingerprints.
 
 Connect the earlier `structures.py` annotation workflow and durable-job review through explicit adapters into one versioned representation. Preserve source identity, geometry, extraction method, and review state for headings, paragraphs, lists, equations, tables, captions, figures, exercises, and worked examples. Represent unresolved structures explicitly; do not guess relationships to satisfy the schema.
 

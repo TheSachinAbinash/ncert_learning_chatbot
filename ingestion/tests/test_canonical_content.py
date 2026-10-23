@@ -49,6 +49,13 @@ class CanonicalTests(unittest.TestCase):
         block=library.read_block(row['structure']['block_id']);self.assertEqual(block['table']['header_rows'],[0])
         self.assertFalse(library.read_unit(row['source']['unit_key'])['raw_table_candidates'])
 
+    def test_table_component_order_uses_coordinates_after_source_cells_are_reordered(self):
+        content=copy.deepcopy(self.content);reviews=copy.deepcopy(self.reviews)
+        next(b for b in content['blocks'] if b['kind']=='table')['table']['cells'].reverse()
+        self.rebind(content,reviews);_,library=self.install(content,reviews,'reordered-cells')
+        row=next(r for r in library.search('Iron Resistance')['results'] if r['structure']['kind']=='table')
+        self.assertEqual([c['excerpt']['quote'] for c in row['components']],['Material','Resistance','Iron','20'])
+
     def test_reviewed_cell_correction_survives_pack_compile_without_raw_candidate_leakage(self):
         content=copy.deepcopy(self.content);reviews=copy.deepcopy(self.reviews)
         table=next(b for b in content['blocks'] if b['kind']=='table');cell=table['table']['cells'][-1]
@@ -101,12 +108,13 @@ class CanonicalTests(unittest.TestCase):
         self.assertEqual(newer.resolve_bookmark(bookmark)['status'],'revised')
 
     def test_source_edits_missing_coverage_stale_decisions_and_bad_assets_are_rejected(self):
-        for kind in ['source','coverage','stale','asset','false_approval','link']:
+        for kind in ['source','coverage','stale','asset','false_approval','link','empty_text']:
             content=copy.deepcopy(self.content);reviews=copy.deepcopy(self.reviews);assets=copy.deepcopy(self.assets)
             if kind=='source':content['units'][0]['source_binding']['checkpoint_sha256']='0'*64;cc.refresh(content)
             if kind=='coverage':
                 block=next(b for b in content['blocks'] if b['source_ranges'] and b['kind']=='paragraph');block['source_ranges']=[];self.rebind(content,reviews)
             if kind=='stale':content['blocks'][0]['text']='Changed';cc.refresh(content)
+            if kind=='empty_text':content['blocks'][0]['text']='';self.rebind(content,reviews)
             if kind=='asset':assets[0]['data_base64']=base64.b64encode(b'not the original crop').decode()
             if kind=='false_approval':content['eligible_for_answer_index']=True
             if kind=='link':

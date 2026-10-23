@@ -32,15 +32,15 @@ def unit_records(pack,unit_key):
                           'figures':block_figures,'eligible_for_answer_index':False})
             record['span_ids'].append(span_id);return span_id
         if block['kind']=='table':
-            table=block['table'];ids={}
-            for cell in table['cells']:
+            table=block['table'];ids={};table_cells=sorted(table['cells'],key=lambda c:(c['row'],c['column']))
+            for cell in table_cells:
                 ids[cell['row'],cell['column']]=atom(cell['text'],[cell['row'],cell['column']],cell['bbox'],cell['source_ranges'],
                                                        {k:cell[k] for k in ['row','column','row_span','column_span','state','covered_by']})
             body_rows=[r for r in range(table['rows']) if r not in table['header_rows']]
             for row in body_rows or [None]:
                 # Keep column headers and row headers as individual exact spans.
                 # Merged owners remain linked; covered/missing slots never invent text.
-                cells=[c for c in table['cells'] if row is None or c['row'] in table['header_rows'] or c['row']==row or c['row']<=row<c['row']+(c['row_span'] or 0)]
+                cells=[c for c in table_cells if row is None or c['row'] in table['header_rows'] or c['row']==row or c['row']<=row<c['row']+(c['row_span'] or 0)]
                 components=[{'span_id':ids[c['row'],c['column']],'row':c['row'],'column':c['column'],
                              'state':c['state'],'row_span':c['row_span'],'column_span':c['column_span'],'covered_by':c['covered_by'],
                              'bbox':c['bbox'] if c['bbox'] is not None else block['bbox'],

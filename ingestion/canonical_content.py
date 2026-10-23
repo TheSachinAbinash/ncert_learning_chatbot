@@ -399,7 +399,9 @@ def review_states(content,decisions):
                 table=block['table']
                 require(table['rows']>0 and table['columns']>0 and table['header_rows'] is not None and table['header_columns'] is not None
                         and all(c['state']!='unresolved' for c in table['cells']),'Table topology/headers/cells still need review.')
-            elif block['kind']!='figure':require(block['text'] is not None or block['kind']=='equation' and block['asset'],'Included text block is unresolved.')
+            elif block['kind']!='figure':
+                require(text(block['text'],20000,empty=False) or block['kind']=='equation' and block['text'] is None and block['asset'] is not None,
+                        'Included text must be nonempty; exclude blank text or retain an original unresolved equation crop.')
         records[block['id']]=record
     included={key for key,r in records.items() if r['state']=='included'}
     for key in included:

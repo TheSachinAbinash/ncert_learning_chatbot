@@ -106,7 +106,7 @@
         const unresolved=b.unresolved.filter(v=>!(v==='transcription_unresolved'&&b.kind==='equation'&&b.asset&&b.text===null));require(!unresolved.length,'Unresolved structure cannot be included.');
         if(b.kind==='figure'||b.kind==='equation'&&!b.text)require(b.asset!==null,'Original source crop required.');
         if(b.kind==='table')require(b.table.rows>0&&b.table.columns>0&&b.table.header_rows!==null&&b.table.header_columns!==null&&b.table.cells.every(c=>c.state!=='unresolved'),'Table still needs review.');
-        else if(b.kind!=='figure')require(b.text!==null||b.kind==='equation'&&b.asset,'Included text is unresolved.');
+        else if(b.kind!=='figure')require(text(b.text,20000,false)||b.kind==='equation'&&b.text===null&&b.asset!==null,'Include nonempty text, exclude blank text, or retain an original unresolved equation crop.');
       }
       records.set(r.block_id,r);
     }
