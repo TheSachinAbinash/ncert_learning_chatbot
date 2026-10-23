@@ -26,6 +26,15 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def no_approval(value):
+    if isinstance(value,dict):
+        if 'eligible_for_answer_index' in value and value['eligible_for_answer_index'] is not False:
+            raise InspectionError('Adapter cannot grant answer eligibility.')
+        for child in value.values():no_approval(child)
+    elif isinstance(value,list):
+        for child in value:no_approval(child)
+
+
 def read_source(path):
     with Path(path).open("rb") as stream:
         data = stream.read(MAX_SOURCE_BYTES + 1)
@@ -71,10 +80,11 @@ class JobStore:
                 connection = sqlite3.connect(self.path.as_uri() + "?mode=ro", uri=True)
                 try:
                     if (connection.execute("PRAGMA application_id").fetchone()[0] != APPLICATION_ID
-                            or connection.execute("PRAGMA user_version").fetchone()[0] != 1):
+                            or connection.execute("PRAGMA user_version").fetchone()[0] not in {1,2}):
                         raise InspectionError("Existing file is not a compatible ingestion job store.")
                 finally:
                     connection.close()
+                self.migrate_stages()
                 return
             with self.connection() as connection:
                 connection.executescript(f"""
@@ -92,6 +102,19 @@ class JobStore:
                     CREATE TABLE events(id INTEGER PRIMARY KEY, job TEXT NOT NULL REFERENCES jobs(id),
                         number INTEGER, event TEXT NOT NULL, detail TEXT, time REAL NOT NULL);
                 """)
+            self.migrate_stages()
+
+    def migrate_stages(self):
+        with self.connection() as connection:
+            connection.execute('BEGIN IMMEDIATE')
+            if connection.execute('PRAGMA user_version').fetchone()[0]==1:
+                connection.execute('''CREATE TABLE stages(job TEXT NOT NULL,number INTEGER NOT NULL,name TEXT NOT NULL,
+                    result TEXT NOT NULL,sha256 TEXT NOT NULL,PRIMARY KEY(job,number,name),
+                    FOREIGN KEY(job,number) REFERENCES units(job,number))''')
+                connection.execute('''CREATE TABLE stage_assets(job TEXT NOT NULL,number INTEGER NOT NULL,stage TEXT NOT NULL,
+                    name TEXT NOT NULL,data BLOB NOT NULL,sha256 TEXT NOT NULL,PRIMARY KEY(job,number,stage,name),
+                    FOREIGN KEY(job,number,stage) REFERENCES stages(job,number,name))''')
+                connection.execute('PRAGMA user_version=2')
 
     @contextmanager
     def connection(self):
@@ -123,7 +146,7 @@ class JobStore:
         path = Path(path).resolve()
         kind, data = identify(path), read_source(path)
         config = {"ocr": "disabled", "language": "en-US"} if config is None else config
-        if (not isinstance(config,dict) or set(config) != {"ocr", "language"} or config["ocr"] not in {"disabled", "windows"}
+        if (not isinstance(config,dict) or set(config) not in ({"ocr", "language"},{"ocr","language","vision"}) or config["ocr"] not in {"disabled", "windows"}
                 or not isinstance(config["language"],str)
                 or not re.fullmatch(r"[a-z]{2}(?:-[A-Z]{2})?", config["language"])):
             raise InspectionError("Invalid OCR configuration.")
@@ -143,6 +166,10 @@ class JobStore:
         selected = sorted(units if units is not None else range(1, count + 1))
         if not selected or len(selected) != len(set(selected)) or any(type(n) is not int or not 1 <= n <= count for n in selected):
             raise InspectionError("Select distinct units within the source.")
+        if 'vision' in config:
+            from .vision_adapter import validate_plan
+            if config['ocr']!='disabled':raise InspectionError('Use a separate Windows OCR job for comparison; vision jobs preserve native extraction with OCR disabled.')
+            validate_plan(config['vision'],kind,selected)
         signature = encoded(runtime_signature(config))
         identity = {"source_id": source["id"], "sha256": digest(data), "kind": kind,
                     "signature": signature, "units": selected}
@@ -166,6 +193,7 @@ class JobStore:
                     "format": row["kind"], "source_units": row["source_units"], "state": row["state"],
                     "created_at":row["created"],"updated_at":row["updated"],
                     "request": row["request"], "error": row["error"], "units": units,
+                    "extraction_signature":json.loads(row['signature']),
                     "eligible_for_answer_index": False}
 
     def request(self, job, action):
@@ -209,6 +237,12 @@ class JobStore:
                                        (str(error), time.time(), job))
                 raise
             adapter = open_adapter(row["kind"], data, signature["config"])
+            if signature['config'].get('vision'):
+                from .vision_adapter import VisionAdapter
+                adapter=VisionAdapter(adapter,signature['config']['vision'],
+                    lambda n,name:self.read_stage(job,n,name),
+                    lambda n,name,result,assets:self.write_stage(job,n,name,result,assets),
+                    lambda n:self.list_stages(job,n))
             try:
                 if adapter.count != row["source_units"]:
                     raise InspectionError("Source unit count changed.")
@@ -259,13 +293,6 @@ class JobStore:
         return self.status(job)
 
     def checkpoint(self, job, number, result, assets, row):
-        def no_approval(value):
-            if isinstance(value,dict):
-                if "eligible_for_answer_index" in value and value["eligible_for_answer_index"] is not False:
-                    raise InspectionError("Adapter cannot grant answer eligibility.")
-                for item in value.values(): no_approval(item)
-            elif isinstance(value,list):
-                for item in value: no_approval(item)
         no_approval(result)
         if result.get("eligible_for_answer_index") is not False or result.get("unit_number") != number:
             raise InspectionError("Adapter returned an invalid or falsely approved unit.")
@@ -285,12 +312,62 @@ class JobStore:
                 raise InspectionError("Checkpoint would replace an existing or unclaimed unit.")
             used = connection.execute("SELECT coalesce(sum(length(cast(result AS BLOB))),0) FROM units WHERE job=?", (job,)).fetchone()[0]
             used += connection.execute("SELECT coalesce(sum(length(data)),0) FROM assets WHERE job=?", (job,)).fetchone()[0]
-            if used + size > MAX_JOB_BYTES:
+            if used + self.stage_bytes(connection,job) + size > MAX_JOB_BYTES:
                 raise InspectionError("Job retained output exceeds 8 MiB.")
             connection.executemany("INSERT INTO assets VALUES(?,?,?,?,?)", [(job,number,name,data,digest(data)) for name,data in assets.items()])
             connection.execute("UPDATE units SET state='succeeded',result=?,sha256=? WHERE job=? AND number=?",
                                (payload,digest(payload.encode("utf-8")),job,number))
             self.event(connection,job,"unit_checkpointed",number)
+
+    def stage_bytes(self,connection,job):
+        total=connection.execute('SELECT coalesce(sum(length(cast(result AS BLOB))),0) FROM stages WHERE job=?',(job,)).fetchone()[0]
+        return total+connection.execute('SELECT coalesce(sum(length(data)),0) FROM stage_assets WHERE job=?',(job,)).fetchone()[0]
+
+    def list_stages(self,job,number):
+        with self.connection() as connection:
+            self.row(connection,job)
+            return [dict(r) for r in connection.execute('SELECT name,sha256 FROM stages WHERE job=? AND number=? ORDER BY name',(job,number))]
+
+    def read_stage(self,job,number,name):
+        with self.connection() as connection:
+            row=self.row(connection,job)
+            stage=connection.execute('SELECT result,sha256 FROM stages WHERE job=? AND number=? AND name=?',(job,number,name)).fetchone()
+            if stage is None:return None
+            if digest(stage['result'].encode())!=stage['sha256']:raise InspectionError('Stored stage checksum failed.')
+            saved=json.loads(stage['result']);no_approval(saved)
+            if (saved['unit_number']!=number or saved['stage_name']!=name or saved['result'].get('unit_number')!=number
+                    or saved['source_document_id']!='sha256:'+row['fingerprint'] or saved['adapter_signature_sha256']!=digest(row['signature'].encode())):
+                raise InspectionError('Stage source or extraction signature differs.')
+            blobs=connection.execute('SELECT name,data,sha256 FROM stage_assets WHERE job=? AND number=? AND stage=? ORDER BY name',(job,number,name)).fetchall()
+            if any(digest(b['data'])!=b['sha256'] for b in blobs):raise InspectionError('Stored stage asset checksum failed.')
+            expected=[{'name':b['name'],'sha256':b['sha256'],'size_bytes':len(b['data'])} for b in blobs]
+            if expected!=saved['assets']:raise InspectionError('Stored stage assets differ from their manifest.')
+            return saved['result'],{b['name']:b['data'] for b in blobs}
+
+    def write_stage(self,job,number,name,result,assets):
+        if not re.fullmatch(r'native|vision-\d{2}(?:-attempt-\d{2})?',name):raise InspectionError('Invalid processing stage name.')
+        no_approval(result)
+        if result.get('unit_number')!=number or result.get('eligible_for_answer_index') is not False:
+            raise InspectionError('Processing stage returned an invalid unit.')
+        if any(not re.fullmatch(rf'unit-{number:03d}(?:-image-\d{{2}})?\.jpg',n) or len(b)>2*MIB for n,b in assets.items()):
+            raise InspectionError('Invalid or oversized stage asset.')
+        with self.connection() as connection:
+            connection.execute('BEGIN IMMEDIATE');row=self.row(connection,job)
+            claimed=connection.execute('SELECT state FROM units WHERE job=? AND number=?',(job,number)).fetchone()
+            if claimed is None or claimed[0]!='running':raise InspectionError('Stage unit is not claimed by a worker.')
+            record={'unit_number':number,'stage_name':name,'source_document_id':'sha256:'+row['fingerprint'],
+                    'adapter_signature_sha256':digest(row['signature'].encode()),'result':result,
+                    'assets':[{'name':n,'sha256':digest(b),'size_bytes':len(b)} for n,b in sorted(assets.items())],
+                    'eligible_for_answer_index':False}
+            payload=json.dumps(record,ensure_ascii=False,sort_keys=True,separators=(',',':'),allow_nan=False)
+            size=len(payload.encode())+sum(len(b) for b in assets.values())
+            if len(payload.encode())>2*MIB or size>4*MIB:raise InspectionError('Processing stage exceeds its checkpoint budget.')
+            used=connection.execute('SELECT coalesce(sum(length(cast(result AS BLOB))),0) FROM units WHERE job=?',(job,)).fetchone()[0]
+            used+=connection.execute('SELECT coalesce(sum(length(data)),0) FROM assets WHERE job=?',(job,)).fetchone()[0]
+            if used+self.stage_bytes(connection,job)+size>MAX_JOB_BYTES:raise InspectionError('Job stages and results exceed 8 MiB.')
+            connection.execute('INSERT INTO stages VALUES(?,?,?,?,?)',(job,number,name,payload,digest(payload.encode())))
+            connection.executemany('INSERT INTO stage_assets VALUES(?,?,?,?,?,?)',[(job,number,name,n,b,digest(b)) for n,b in assets.items()])
+            self.event(connection,job,'stage_checkpointed',number,name)
 
     def snapshot(self, job):
         with self.connection() as connection:
@@ -311,6 +388,13 @@ class JobStore:
             report = {**status, "schema_version":1, "kind":"ingestion_job_snapshot",
                       "results":[json.loads(r["result"]) for r in records],"events":events,
                       "events_truncated":event_count>len(events)}
+            audit=[]
+            for unit in status['units']:
+                for stage in self.list_stages(job,unit['number']):
+                    value,_=self.read_stage(job,unit['number'],stage['name'])
+                    audit.append({'unit_number':unit['number'],**stage,
+                                  'result':value if '-attempt-' in stage['name'] else None,'eligible_for_answer_index':False})
+            if audit:report['stage_audit']=audit
             return report,{asset["name"]:asset["data"] for asset in assets}
 
     def export(self, job, output):
@@ -329,6 +413,9 @@ def main():
     create.add_argument("--ocr",choices=("disabled","windows"),default="disabled")
     create.add_argument("--language",default="en-US"); create.add_argument("--units",type=int,nargs="+")
     create.add_argument("--drive-source-id")
+    create.add_argument('--vision-model');create.add_argument('--vision-endpoint',default='http://127.0.0.1:11435')
+    create.add_argument('--vision-policy',choices=['gaps','always'],default='gaps')
+    create.add_argument('--vision-regions',type=Path,help='JSON list of unit_number and normalized bbox records.')
     for name in ("run","status","pause","cancel","resume","export"):
         command = commands.add_parser(name); command.add_argument("job")
         if name == "run":
@@ -339,7 +426,16 @@ def main():
     try:
         store = JobStore(args.db)
         if args.action == "create":
-            result = store.status(store.create(args.input,config={"ocr":args.ocr,"language":args.language},units=args.units,drive_source_id=args.drive_source_id))
+            config={'ocr':args.ocr,'language':args.language}
+            if args.vision_model:
+                from .vision_adapter import make_plan
+                regions=None
+                if args.vision_regions:
+                    if args.vision_regions.stat().st_size>128*1024:raise InspectionError('Vision region plan exceeds 128 KiB.')
+                    regions=json.loads(args.vision_regions.read_text(encoding='utf-8'))
+                config['vision']=make_plan(args.vision_model,base=args.vision_endpoint,policy=args.vision_policy,regions=regions)
+            elif args.vision_regions:raise InspectionError('--vision-regions requires --vision-model.')
+            result = store.status(store.create(args.input,config=config,units=args.units,drive_source_id=args.drive_source_id))
         elif args.action == "run": result = store.run(args.job,max_units=args.max_units,retry_failed=args.retry_failed,source_path=args.source_path)
         elif args.action == "status": result = store.status(args.job)
         elif args.action == "export": result = store.export(args.job,args.out)

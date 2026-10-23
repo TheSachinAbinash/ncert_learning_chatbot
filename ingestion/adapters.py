@@ -118,6 +118,10 @@ class ImageAdapter:
     def close(self):
         self.image.close()
 
+    def vision_pixels(self, number):
+        if number!=1:raise InspectionError("Image unit is outside the source.")
+        pixels=self.image.copy();pixels.thumbnail((2400,2400));return pixels
+
 
 class PdfAdapter:
     def __init__(self, data, config):
@@ -182,6 +186,15 @@ class PdfAdapter:
         self.native.close()
         self.rendered.close()
 
+    def vision_pixels(self, number):
+        if not 1<=number<=self.count:raise InspectionError("PDF unit is outside the source.")
+        page=self.rendered[number-1]
+        try:
+            width,height=page.get_size();bitmap=page.render(scale=min(3,2400/max(width,height)))
+            try:return bitmap.to_pil().convert('RGB')
+            finally:bitmap.close()
+        finally:page.close()
+
 
 def identify(path):
     suffix = Path(path).suffix.lower()
@@ -197,9 +210,11 @@ def identify(path):
 
 
 def runtime_signature(config):
+    names=["adapters.py", "pptx.py", "windows_ocr.ps1",'inspect_pdf.py','ocr.py']
+    if config.get('vision'):names.extend(['vision_adapter.py','vision_protocol.py','jobs.py','unit_review.py'])
     return {"adapter": ADAPTER_VERSION, "packages": {p: version(p) for p in ("Pillow", "pdfplumber", "pypdf", "pypdfium2")},
             "code_sha256": {name: hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
-                            for name in ("adapters.py", "pptx.py", "windows_ocr.ps1")}, "config": config}
+                            for name in names}, "config": config}
 
 
 def open_adapter(kind, data, config):

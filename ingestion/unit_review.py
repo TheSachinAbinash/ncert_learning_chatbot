@@ -63,6 +63,8 @@ def build_bundle(snapshots,renderings=None):
                 page["issues"]=["extraction_not_checkpointed"];continue
             require(state["state"]=="succeeded" and sha(raw)==state["sha256"],"Saved checkpoint checksum differs from its review source.")
             require(raw["document_id"]==job["document_id"] and raw["source_id"]==job["source"]["id"],"Checkpoint source differs from its job.")
+            if 'extraction_signature' in job:
+                require(raw['adapter_signature_sha256']==sha(job['extraction_signature']),'Checkpoint extraction signature differs from its job.')
             page["issues"]=list(raw["issues"])
             assets={a["name"]:a for a in raw["assets"]}
             if raw["preview"]:
@@ -122,6 +124,49 @@ def build_bundle(snapshots,renderings=None):
                             "flags":["table_layout_unverified","individual_cell_geometry_unavailable"],"eligible_for_answer_index":False})
                     for index,bounds in enumerate(native_page.get("raster_regions",[])):
                         visual(f"raster-{index}",f"Embedded image {index+1}",normalized(bounds,width,height),page["preview"],["image_role_unclassified"])
+                vision=raw.get('vision')
+                if vision:
+                    from .vision_protocol import validate_answer
+                    require(vision['eligible_for_answer_index'] is False and vision['status'] in {'recognized_unverified','not_requested_for_unit'}
+                            and isinstance(vision['candidates'],list) and len(vision['candidates'])<=4,'Invalid saved vision candidates.')
+                    if vision['status']=='not_requested_for_unit':require(not vision['candidates'],'Skipped vision unit contains candidates.')
+                    ids=set()
+                    for candidate in vision['candidates']:
+                        identity=candidate['id'];request=candidate['request'];answer=validate_answer(candidate['answer'])
+                        require(identity not in ids and bool(re.fullmatch(r'vision-\d{2}',identity))
+                                and candidate['status']=='recognized_unverified' and candidate['unit_number']==number
+                                and request['unit_number']==number and request['region_id']==identity
+                                and request['identity']==vision['identity'] and candidate['eligible_for_answer_index'] is False,
+                                'Vision candidate identity differs from its source unit.')
+                        ids.add(identity);bounds=normalized(candidate['bbox'])
+                        require(bounds is not None and bounds==request['bbox']
+                                and request['source_preview_sha256']==page['preview_sha256']
+                                and isinstance(request['input_png_sha256'],str) and bool(re.fullmatch(r'[0-9a-f]{64}',request['input_png_sha256'])),
+                                'Vision candidate crop or source preview differs.')
+                        response=json.loads(candidate['raw_response_json'])
+                        require(response.get('done') is True and response.get('done_reason')=='stop'
+                                and json.loads(response['message']['content'])==answer,'Vision candidate differs from its raw model response.')
+                        context={'model_identity':vision['identity'],'input_png_sha256':request['input_png_sha256'],
+                                 'prompt_sha256':request['prompt_sha256'],'flags':candidate['flags'],
+                                 'source_coverage':'unverified','uncertain':answer['uncertain']}
+                        if bounds==[0,0,1,1]:
+                            primary_target=next(t for t in bundle['targets'] if review_key(t)==page['targets'][0])
+                            primary_target['alternatives'].append({'method':f"local vision {vision['identity']['model']}",'text':answer['text']})
+                        else:
+                            target(f'{identity}:transcription',f'Vision crop {identity} · unverified',answer['text'],bounds,
+                                   'vision_region_transcription',context)
+                        for t,table in enumerate(answer['tables']):
+                            table_id=f'{identity}-table-{t+1}';rows=[]
+                            for r,row in enumerate(table['rows']):
+                                cells=[]
+                                for c,text in enumerate(row):
+                                    key=target(f'{table_id}:r{r}:c{c}',f'Vision table · row {r+1}, column {c+1}',text,bounds,
+                                               'vision_table_cell',{**context,'row':r,'column':c,'table_id':table_id,'cell_geometry_available':False})
+                                    cells.append({'text':text,'target_key':key})
+                                rows.append(cells)
+                            page['tables'].append({'id':table_id,'bbox':bounds,'rows':rows,
+                                                   'flags':['vision_table_topology_unverified','individual_cell_geometry_unavailable'],
+                                                   'eligible_for_answer_index':False})
             elif raw["kind"]=="slide":
                 for block in raw["blocks"]:
                     bounds=block.get("bbox");identity=block["id"]
