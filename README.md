@@ -15,6 +15,7 @@ The current rebuild focuses on ingestion: preserving the source, exposing extrac
 - Optional local LibreOffice slide rendering, plus versioned portable source packs with embedded previews and Python validation.
 - Offline SQLite source libraries with explicit book/chapter/edition catalogs, lexical/literal lookup, exact citations, and original preview/figure access.
 - Source-scoped ingestion diagnostics and a local Qwen/Gemma vision-transcription benchmark.
+- Optional vision ingestion for PDFs/images, with pinned models, per-region recovery, raw diagnostics, and source-review targets.
 
 Every extracted unit remains unapproved for answers. RAG alone cannot guarantee correctness; source fidelity, authority, retrieval quality, and answer support require separate evaluation.
 
@@ -50,6 +51,6 @@ This uses original, explicitly automated demo material and no Drive access, mode
 
 The adapters are bounded development tools, not full-book production ingestion. PPTX supports native inspection and a separate optional renderer; scientific notation, reading order, table topology, chart meaning, and omissions still require source review. Legacy PPT and macro-enabled PPTM are unsupported. Windows OCR is not an Android backend. The common job editor reuses the correction contract; earlier sampled-region structure annotations remain in their separate experiment. Browser interaction/visual acceptance and physical-device benchmarks remain pending.
 
-Reviewed source packs and lookup results remain unapproved for answers. Local Qwen3.5/Gemma 4 experiments improved handwriting recovery over the current Windows OCR adapter but exposed notation and diagram-interpretation errors; see [the measured comparison](docs/INGESTION_VISION_COMPARISON.md). The next gates are the [deferred UI acceptance](docs/UI_ACCEPTANCE_HANDOFF.md), broader real/held-out format samples, curated edition/chapter coverage and publisher authority, scientific verification, native student integration, and Android measurements.
+Reviewed source packs and lookup results remain unapproved for answers. Local Qwen3.5/Gemma 4 experiments improved handwriting recovery over the current Windows OCR adapter but exposed notation and diagram-interpretation errors; see [the measured comparison](docs/INGESTION_VISION_COMPARISON.md). The [staged vision job guide](docs/INGESTION_VISION_JOBS.md) describes the now-integrated optional extraction path and its verified offline recovery. The next gates are the [deferred UI acceptance](docs/UI_ACCEPTANCE_HANDOFF.md), broader real/held-out format samples, curated edition/chapter coverage and publisher authority, scientific verification, native student integration, and Android measurements.
 
 Project records: [implementation plan](docs/IMPLEMENTATION_PLAN.md), [original audit](docs/PROJECT_REVIEW.md), [OCR findings](docs/INGESTION_OCR_COMPARISON.md), [correction workflow](docs/INGESTION_CORRECTION_WORKFLOW.md), [table/figure records](docs/INGESTION_STRUCTURES.md), and [durable jobs](docs/INGESTION_JOBS.md).

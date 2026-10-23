@@ -169,7 +169,17 @@ python -m ingestion.vision_benchmark path/to/challenge.json --windows --out outp
 python -m ingestion.vision_benchmark path/to/challenge.json --model qwen3.5:2b-q8_0 --base http://127.0.0.1:11435 --out output/ingestion/vision-qwen-new
 ```
 
-See [the actual Qwen/Gemma comparison](../docs/INGESTION_VISION_COMPARISON.md). Models and the portable runtime were explicitly authorized on E:; the experiment changed no global model-cache setting. VLM outputs remain separate unverified candidates and are not automatically substituted into job results or packs. Test larger full-resolution samples and specialist OCR before choosing a production route.
+See [the actual Qwen/Gemma comparison](../docs/INGESTION_VISION_COMPARISON.md). Models and the portable runtime were explicitly authorized on E:; the experiment changed no global model-cache setting. The subsequent [staged vision integration](../docs/INGESTION_VISION_JOBS.md) now makes these candidates available in resumable PDF/image jobs. Outputs never replace native text or gain automatic review/answer approval. Test larger full-resolution samples and specialist OCR before choosing a production default.
+
+**Optional vision jobs.** With a compatible local server and an already cached vision model:
+
+```powershell
+python -m ingestion.jobs create path/to/source.pdf --units 2 4 --vision-model gemma4:e2b-it-qat --vision-endpoint http://127.0.0.1:11436 --vision-policy gaps
+python -m ingestion.jobs run JOB_ID --max-units 1
+python -m ingestion.jobs run JOB_ID --retry-failed
+```
+
+Use `always` for a deliberate whole-unit comparison, or `--vision-regions FILE.json` for a list of `{unit_number, bbox}` normalized source rectangles. Explicit plans process only their specified units/regions; whole-unit gap routing is a heuristic, not a completeness check. Only PDF and PNG/JPEG vision jobs are supported in this step; use separate Windows OCR jobs for comparison. New jobs pin the model digest/runtime, and stores migrate transactionally to schema 2 for native, region, and response-attempt stages. Completed stages survive a failed crop or interrupted final checkpoint. Keep the same source and code/configuration when resuming; `--retry-failed` is explicit and does not repeat completed regions. Pause/cancel remain unit-boundary operations. See the guide for limits, source provenance, stage audits, migration, and the actual offline recovery result.
 
 **Source-library compilation.** A reviewed pack plus an explicit source catalog can now compile into a read-only SQLite reference library:
 
