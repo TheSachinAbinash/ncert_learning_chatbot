@@ -8,7 +8,7 @@ Start with the current implementation and handoff records. Dated experiment repo
 |---|---|
 | [Implementation plan](IMPLEMENTATION_PLAN.md) | Product scope, architecture, milestones, and current execution order |
 | [Review implementation handoff](REVIEW_IMPLEMENTATION_HANDOFF.md) | R1–R6 tasks, regression cases, dependencies, and exit conditions |
-| [Implementation progress](REVIEW_IMPLEMENTATION_PROGRESS.md) | Completed R1 work, measured evidence, and remaining work |
+| [Implementation progress](REVIEW_IMPLEMENTATION_PROGRESS.md) | Completed R1/R2 work, measured evidence, and remaining work |
 | [Review contract version 2](REVIEW_CONTRACT_V2.md) | Source visibility, hidden-slide decisions, and legacy rebuild rules |
 | [UI acceptance handoff](UI_ACCEPTANCE_HANDOFF.md) | Separate UI work, required flows, and deferred acceptance checks |
 | [Shared contracts](../contracts/README.md) | Cross-language fixtures, lookup responses, and CI scope |
@@ -21,6 +21,7 @@ Start with the current implementation and handoff records. Dated experiment repo
 | [Durable jobs](INGESTION_JOBS.md) | Source fingerprints, checkpoints, pause/cancel, and recovery |
 | [Review and source packs](INGESTION_REVIEW_PACKS.md) | Common review workflow and pack construction; use version-2 rules above |
 | [Staged vision jobs](INGESTION_VISION_JOBS.md) | Optional local model extraction and per-region recovery |
+| [Source-resolution regions](INGESTION_REGION_INPUTS.md) | R2 geometry, resource limits, recovery, and old/new Qwen/Gemma results |
 | [Source library](SOURCE_LIBRARY.md) | Offline compilation, scoped lookup, and exact citations |
 
 ## Earlier audits and experiments
