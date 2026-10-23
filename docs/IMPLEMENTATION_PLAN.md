@@ -10,6 +10,10 @@ Implementation progress, 22 October: native PDF inspection, sampled local OCR, s
 
 23 October: optional PDF/image vision ingestion is integrated with pinned local model identity and source rectangles, immutable native/model/attempt stages, explicit retries, and common review projection. A controlled live Gemma job recovered after interruption with its server stopped and zero further inference calls; known notation errors remained unchanged and unapproved. Transactional job-store schema-2 migration and stage/pack integrity checks pass. See `INGESTION_VISION_JOBS.md`. UI files remain unchanged; broader independently labeled fidelity tests, the production Class 12 corpus, and native Android integration are still required.
 
+**Review revision, 23 October: the next implementation agent starts with [the review implementation handoff](REVIEW_IMPLEMENTATION_HANDOFF.md).** This revision records planned work only; none of its corrections has been implemented. The review confirmed incorrect parent-unit metadata for vision table cells, loss of hidden-slide classification in projected review/library records, and excerpts that can omit part of a multi-term match. It also confirmed that full-page downscaling precedes vision cropping and that the 80-page PDF limit rejects longer documents before unit selection. These findings supersede the earlier suggestion to proceed directly to another model comparison.
+
+The active order is R1 correctness and contract checks → R2 source-resolution crops → R3 canonical content structure → R4 bounded full-document processing → R5 one complete representative chapter per subject with measured fidelity and review effort. Start R6 native Windows/Android feasibility during the early corrections; it must be resolved before broad corpus/retrieval expansion. R1–R6 are exit conditions within the unfinished M0/M1 work, not additional product features or completed milestones. Shared schema/conformance checks accompany the affected contracts. Premium UI work remains deferred to the owner's separate chat; a minimal device test harness is distinct from that design work. The handoff supplies dependencies, regression cases, migration requirements, and completion evidence.
+
 **1. Define the product promise precisely.** The student should be able to install the app, obtain a model and selected textbook packs, disconnect from the internet, and complete an entire study session. Search, citations, original figures, saved notes, tests, and revision must continue working without a remote service. Generative explanations must run on the student's device on supported hardware.
 
 The app offers two visibly distinct answer modes:
@@ -87,6 +91,8 @@ A browser demo can use licensed sample material and the same UI, but it is not t
 
 If the Tauri/native-inference spike fails after a bounded two-week investigation, keep the Rust/data contracts and use a native Kotlin Android shell plus the desktop React shell. That costs UI reuse but preserves the core work. Do not defer Android until the desktop product is complete.
 
+Current execution correction (R6): record the actual reference phone and run pack import, scoped lookup, exact citation resolution, local generation, cancellation, and background/process-restart scenarios on a physical device. Measure peak memory, cold/warm latency, storage, and sustained behavior before committing to the student runtime/model. Prepare the toolchain and harness while R1/R2 proceed, using original fixture content initially and the R5 chapter pack afterward. Missing hardware or toolchain is an explicit unresolved gate, not an emulator-based pass. The ingestion Qwen/Gemma handwriting experiment does not select the student answer model.
+
 **4. Select a model by local evidence, not a leaderboard.** Modern small models make this project more feasible, but NCERT fidelity must be measured independently.
 
 | Candidate | Proposed role | What the experiment must establish |
@@ -123,11 +129,17 @@ Begin with a representative challenge set from the owner's real documents, espec
 
 Select parser/OCR/conversion tools by this benchmark. Support explicit fallbacks by input type or region; do not assume one parser reliably handles every format. A vision model may propose transcription for difficult regions, but its output remains unverified until checked against the original. Handwriting and illegible scans should be flagged as unsupported or needing review unless they pass a dedicated benchmark.
 
+R2 requires region-first image preparation: crop oriented original pixels before resizing, or render the selected PDF rectangle at sufficient resolution before applying its output budget. Retain exact source-to-crop transforms and hashes. A 2400-pixel full-page limit must not silently become the resolution limit for every small formula or diagram region. Keep review thumbnails separate from fidelity-evaluation/model inputs. Compare the previous route and the corrected route on fixed source regions before attributing differences to the model.
+
 Use one canonical document representation across formats: document → page/slide/image → typed block → source span. Preserve original files, rendered previews, bounding boxes, extraction method/version, and review status. Slide numbers are source locations, not invented textbook pages. Keep speaker notes separate and opt-in; hidden slides and presentation annotations must not silently become visible-slide evidence.
+
+R1 preserves slide visibility through review, pack entries, and lookup metadata, with a deliberate hidden-slide inclusion decision. The current workbench's raw-result label is useful but does not satisfy downstream provenance. R3 connects the earlier structure/figure annotations and durable-job review into the canonical representation. Preserve paragraph/heading order, table headers and row relationships, equation context, and original vector/raster figure regions with captions. Keep immutable extraction, reviewed source content, and derived retrieval views distinguishable; an unreviewed raw table is never substituted for its reviewed cell content.
 
 Build a small inspection workbench as the first usable deliverable. It should show the source and extracted structure side by side, overlay reading order and regions, and allow corrections to text, block type, figure/caption association, and table structure. Corrections are versioned overlays, not destructive edits to the original. A corrected block invalidates only affected chunks and embeddings.
 
 Make failure behavior explicit: `queued → inspecting → extracting → needs_review / ready → indexed`, with distinct `failed` and `cancelled` states. Persist progress by page/slide, isolate parser crashes, support retries and cancellation, and record failure causes. A job that processes 80 of 100 pages must show that coverage rather than claim success. Corrupt, encrypted, oversized, or unsupported files receive actionable errors.
+
+R4 replaces experiment-wide limits with bounded page batches and explicit document/asset/storage budgets. Selecting a few pages of a longer PDF must work without splitting away the original document identity. Use managed temporary staging, source-hash verification, worker-process isolation, deadlines, termination, and atomic checkpoints; a compressed input byte cap is not a parser memory/time bound. Deduplicate immutable assets and distinguish builder audit retention from the student pack. Preserve originals in Drive under the existing access scope, keep model/runtime storage on E:, and make source staging configurable without accumulating full PDFs on C:. Measure peak disk/RAM and failure cleanup; raising the current 16 MiB/80-page/8 MiB limits alone does not complete this work.
 
 Gate indexing on extraction quality. Check page/slide counts, missing or duplicated text, reading order, figure/caption associations, table cells, and critical scientific symbols. OCR confidence alone is insufficient. Review uncertainties such as minus signs, exponents, Greek letters, chemical charges, and reaction arrows. Preserve an original crop where faithful text extraction is not possible; exclude unresolved text from answer evidence and expose the coverage gap.
 
@@ -151,6 +163,8 @@ Evaluate Docling for layout, tables, figures, and optional formula enrichment ag
 Store a text-to-page mapping so the quotation renderer can validate offsets and the reader can highlight evidence. For an equation whose extraction is unreliable, show the original page region rather than a corrupted “exact” quotation.
 
 Stable IDs should derive from book fingerprint, block location, and content fingerprint. Rebuilding the same input must not duplicate chunks. Changed editions produce a new pack; they do not silently mutate old citation targets. A pack update should be atomic and reversible.
+
+Before adding learner bookmarks or porting the store, distinguish stable logical source identities from immutable revision/pack identities. The current library span IDs include the whole pack content ID, so an unrelated pack edit changes them. Define explicit migration/remapping behavior for unchanged source blocks while keeping historical citations tied to their exact text and edition; never redirect a stale citation to different text silently.
 
 Keep AI-generated summaries, questions, aliases, and descriptions in a derived-content namespace with their source IDs and review status. Do not mix them into the authoritative textbook index and then cite them as textbook facts.
 
@@ -193,6 +207,8 @@ Check signatures for official packs and hashes for corruption; local user-built 
 10. If validation fails, retry once with a smaller task or fall back to excerpts. Never relabel failed generated prose as verified textbook content.
 
 The generator proposes source IDs; the application resolves book titles, pages, snippets, and figure assets from the database. It must not invent bibliographic strings. Store support spans for each factual claim, not a single citation tacked onto an entire multi-claim answer.
+
+R1 corrects lexical excerpt selection before semantic retrieval expands: prefer a bounded passage covering the useful query matches, and return separately cited excerpts when relevant matches are too far apart. Preserve literal notation semantics, scope filters, and Unicode code-point offsets. Exact substring citations remain necessary even when an excerpt is only a search result and does not establish answer sufficiency. Add shared response-contract fixtures if this changes the current single-quote shape.
 
 Schema-constrained decoding improves machine readability; it does not verify facts. `llama.cpp` supports grammar constraints and a subset of JSON Schema. Keep the output schema small and test it with the pinned runtime/model pairing. [Grammar documentation](https://github.com/ggml-org/llama.cpp/blob/master/grammars/README.md).
 
@@ -320,6 +336,8 @@ Split approximately one-third for development and two-thirds for locked evaluati
 
 Each record includes a question, corpus scope, answerability label, gold source spans, required answer points, known confusions, expected figures if any, and reviewer identity/status. Synthetic candidates may help create the set, but human review establishes the reference. Use a second knowledgeable reviewer for ambiguous items and a sample of all categories.
 
+R5 also establishes a separate ingestion fidelity set. Freeze source/region hashes and references before model comparison; group related crops/pages by source document or chapter across development/held-out splits. Independently confirm references, marking ambiguous glyphs explicitly rather than forcing a guessed answer. Include full pages, dense notation, tables, raster and vector diagrams, scans, and real image/presentation cases when available. Score omissions, inventions, critical symbols, table relationships, diagram labels/caption associations, and manual correction minutes per page alongside text error rates, time, memory, and disk. The existing six-crop diagnostic and two reused integration cases are development/recovery evidence, not independent held-out accuracy evidence. Missing real formats or reviewer confirmation remain visible evaluation gaps.
+
 | Metric | Definition | Proposed release gate |
 |---|---|---|
 | Retrieval recall@10 | Questions for which required gold evidence is represented in the first ten results | ≥95% on answerable questions; report multi-passage completeness separately |
@@ -341,6 +359,8 @@ Use deterministic assertions for provenance, edition isolation, idempotent inges
 
 **14. Use a milestone plan with explicit exit conditions.** With ingestion across PDFs, images, and presentations prioritized and deliberate interface design included, estimated effort is about 22–31 full-time developer-weeks plus access to subject reviewers. At roughly 15–20 hours/week, expect approximately 10–19 months. These are planning estimates with substantial uncertainty around native inference integration, science extraction, conversion, and corpus review. Re-estimate after the first milestone.
 
+The estimates below are historical planning estimates, not a new delivery commitment. Current status is partial M0/M1: development tooling exists, while real-format fidelity, full-document throughput, canonical structure, and physical Android feasibility remain open. Complete the R1–R6 handoff gates and use measured review effort/device results to re-estimate. Do not treat passing unit tests or phase-numbered artifacts as milestone acceptance.
+
 | Milestone | Effort estimate | Concrete deliverable | Exit condition |
 |---|---|---|---|
 | M0: Ingestion proof and product design | 3–4 weeks | Real-document challenge set; parser comparison; source/extraction inspection workbench; visual directions and clickable key flows; small Windows/Android inference feasibility check | Difficult material from each required input family has traceable accepted output or an explicit review/failure state; chosen design direction; viable device path |
@@ -353,9 +373,9 @@ Use deterministic assertions for provenance, edition isolation, idempotent inges
 
 Work on Android in every milestone. Internal demos at M1 and M2 may use incomplete content, but the first promised public release includes the three subjects and both platforms. If any requirement misses its gate, record it and adjust the release plan explicitly rather than silently narrowing support.
 
-The critical path is: representative source benchmark → reliable extraction and review → source packs → measured retrieval → validated answers → assessment corpus → offline beta. Device feasibility is checked early within M0. Product design starts in M0 and guides implementation throughout; it is not deferred until the backend is finished.
+The active critical path is: confirmed corrections and contract checks → source-resolution extraction → canonical structure and bounded full-document processing → complete representative chapter packs and independent fidelity checks → measured retrieval → validated answers → assessment corpus → offline beta. Native Windows/Android feasibility starts during the early corrections and gates broader expansion. Product design remains an M0 requirement assigned to the owner's separate UI chat; backend work must not claim that design/interaction acceptance is complete.
 
-The first ten working days should produce:
+The original first-ten-working-days sequence below is retained as planning history. The R1–R6 handoff is the current execution sequence; do not restart completed experiments or resume UI work from this historical table:
 
 | Days | Work |
 |---|---|
@@ -394,6 +414,8 @@ docs/
 Port the existing frontend incrementally to Vite, then split UI state, source rendering, test execution, and library management into feature modules. Replace string-or-dictionary response branching with the typed contract. Keep the original prototype accessible through git history or an explicitly labeled legacy area during comparisons.
 
 Use locked Python, JavaScript, Rust, and native dependency revisions. Generate client types from a single schema source where feasible. CI should build/check core logic and frontend, validate synthetic content packs, run source-integrity tests, and produce desktop/Android builds. Large-model and real-device evaluations can be scheduled release jobs rather than blocking every small edit.
+
+Start shared schema/conformance work in R1 and extend it in R3 before copying additional validators into Rust. Keep semantic invariants in cross-language fixtures: valid parent membership, unique identities, preserved source visibility, exact Unicode citations, stale-review rejection, and explicit authority gates. Introduce schema versions/migration rules for changed persisted fields. Add a reproducible CI lane for these contracts and the existing Python/Node suites; private files and model weights are not CI prerequisites. Native/device build lanes follow when R6 establishes the actual toolchain.
 
 Test critical failures: interrupted download/import, full disk, wrong model/index pair, corrupt pack, incompatible schema, missing figure, stale citation, model out-of-memory, cancellation, app suspension, process death, upgrade rollback, and progress export/import. Android native libraries must also meet current packaging requirements, including relevant page-size compatibility; verify against platform guidance when producing release artifacts.
 
