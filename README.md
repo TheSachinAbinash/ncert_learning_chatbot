@@ -4,6 +4,20 @@ An offline study companion in development for Class 12 Physics, Chemistry, and B
 
 The current rebuild focuses on ingestion: preserving the source, exposing extraction failures, and reviewing content before it can become answer evidence. The student application and portable model runtime are not implemented yet. The older Flask/React/RAG prototype remains in the repository for comparison.
 
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `ingestion/` | Content builder, review workspaces, local model experiments, and synthetic tests |
+| `study/` | Offline source lookup and exact citation resolution |
+| `contracts/` | Versioned source contracts and shared conformance fixtures |
+| `docs/` | [Documentation index](docs/README.md), implementation plan, and handoffs |
+| `.github/workflows/` | Automated ingestion and contract checks |
+| `frontend/` | [Original React prototype](frontend/README.md), retained for comparison |
+| `server.py`, `agent_new.py`, `process_textbook.py`, `config.yaml` | Original Flask/RAG pipeline and configuration |
+
+Generated artifacts live in ignored `output/` and `tmp/` directories. Keep source documents, local databases, models, and environment secrets out of commits.
+
 ## Implemented development tools
 
 - Bounded PDF inspection, local OCR experiments, and explicit source coordinates.

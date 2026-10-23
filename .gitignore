@@ -1,10 +1,44 @@
-textbook_db_all/
+# Python environments and generated caches
+.venv/
 venv/
-dataset/
+env/
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# JavaScript dependencies and build output
+node_modules/
+frontend/build/
+coverage/
+*.tsbuildinfo
+
+# Local source data, generated reviews, databases, and model weights
+dataset/
+textbook_db_all/
 tmp/
-output/ingestion/
+output/
+models/
+model-cache/
+*.gguf
+*.safetensors
+*.onnx
+*.ncertpack.json
 *.sqlite3
 *.sqlite3-*
 *.sqlite3.locks/
+
+# Local configuration, logs, and operating-system files
+.env
+.env.*
+!.env.example
+*.log
+*.tmp
+*.temp
+.DS_Store
+Thumbs.db
+Desktop.ini
