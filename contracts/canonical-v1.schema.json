@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ncert:canonical-content:1",
+  "title": "Canonical source content, separate from answer authority",
+  "type": "object",
+  "required": ["schema_version", "kind", "units", "blocks", "eligible_for_answer_index"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "kind": {"const": "canonical_source_content"},
+    "units": {"type": "array", "maxItems": 250, "items": {"$ref": "#/$defs/unit"}},
+    "blocks": {"type": "array", "maxItems": 500, "items": {"$ref": "#/$defs/block"}},
+    "eligible_for_answer_index": {"const": false}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "blockKinds": {"enum": ["heading", "paragraph", "list", "equation", "table", "caption", "figure", "exercise", "worked_example"]},
+    "relations": {"enum": ["section", "continues", "defines", "units", "conditions", "worked_example", "caption", "figure", "figure_number"]},
+    "cellStates": {"enum": ["value", "empty", "missing", "covered", "unresolved"]},
+    "reviewChecks": {
+      "type": "object", "required": ["source_compared", "geometry_checked", "structure_checked", "coverage_checked"],
+      "properties": {"source_compared": {"type": "boolean"}, "geometry_checked": {"type": "boolean"}, "structure_checked": {"type": "boolean"}, "coverage_checked": {"type": "boolean"}},
+      "additionalProperties": false
+    },
+    "bbox": {"type": ["array", "null"], "minItems": 4, "maxItems": 4, "items": {"type": "number", "minimum": 0, "maximum": 1}},
+    "sourceRange": {
+      "type": "object", "required": ["target_key", "start", "end", "text_sha256"],
+      "properties": {"target_key": {"type": "string", "maxLength": 1000}, "start": {"type": "integer", "minimum": 0}, "end": {"type": "integer", "minimum": 1}, "text_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}},
+      "additionalProperties": false
+    },
+    "unit": {
+      "type": "object", "required": ["unit_key", "source_id", "document_id", "unit_number", "source_binding", "source_geometry", "size"],
+      "properties": {
+        "unit_key": {"type": "string", "maxLength": 100}, "source_id": {"type": "string", "maxLength": 200},
+        "document_id": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}, "unit_number": {"type": "integer", "minimum": 1},
+        "source_binding": {"type": "object", "required": ["checkpoint_sha256", "preview_sha256", "texts_sha256", "source_visibility"]},
+        "source_geometry": {"type": ["object", "null"]}, "size": {"type": "array", "minItems": 2, "maxItems": 2}
+      }, "additionalProperties": false
+    },
+    "cell": {
+      "type": "object", "required": ["row", "column", "row_span", "column_span", "state", "text", "bbox", "source_ranges", "covered_by"],
+      "properties": {
+        "row": {"type": "integer", "minimum": 0, "maximum": 63}, "column": {"type": "integer", "minimum": 0, "maximum": 31},
+        "row_span": {"type": ["integer", "null"], "minimum": 1, "maximum": 64}, "column_span": {"type": ["integer", "null"], "minimum": 1, "maximum": 32},
+        "state": {"$ref": "#/$defs/cellStates"}, "text": {"type": ["string", "null"], "maxLength": 2000}, "bbox": {"$ref": "#/$defs/bbox"},
+        "source_ranges": {"type": "array", "maxItems": 64, "items": {"$ref": "#/$defs/sourceRange"}},
+        "covered_by": {"type": ["array", "null"], "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 0}}
+      }, "additionalProperties": false
+    },
+    "table": {
+      "type": "object", "required": ["rows", "columns", "header_rows", "header_columns", "cells"],
+      "properties": {
+        "rows": {"type": "integer", "minimum": 0, "maximum": 64}, "columns": {"type": "integer", "minimum": 0, "maximum": 32},
+        "header_rows": {"type": ["array", "null"], "maxItems": 4, "uniqueItems": true, "items": {"type": "integer", "minimum": 0}},
+        "header_columns": {"type": ["array", "null"], "maxItems": 4, "uniqueItems": true, "items": {"type": "integer", "minimum": 0}},
+        "cells": {"type": "array", "maxItems": 2048, "items": {"$ref": "#/$defs/cell"}}
+      }, "additionalProperties": false
+    },
+    "block": {
+      "type": "object", "required": ["id", "revision_id", "anchor", "unit_key", "kind", "order", "bbox", "text", "source_ranges", "method", "origin", "table", "asset", "links", "unresolved", "eligible_for_answer_index"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "revision_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "anchor": {"type": "string", "maxLength": 100, "pattern": "^[A-Za-z0-9:._-]+$"}, "unit_key": {"type": "string"},
+        "kind": {"$ref": "#/$defs/blockKinds"}, "order": {"type": "integer", "minimum": 0, "maximum": 10000},
+        "bbox": {"$ref": "#/$defs/bbox"}, "text": {"type": ["string", "null"], "maxLength": 20000},
+        "source_ranges": {"type": "array", "maxItems": 64, "items": {"$ref": "#/$defs/sourceRange"}},
+        "method": {"type": "string", "minLength": 1, "maxLength": 250}, "origin": {"type": ["object", "null"]},
+        "table": {"oneOf": [{"$ref": "#/$defs/table"}, {"type": "null"}]}, "asset": {"type": ["object", "null"]},
+        "links": {"type": "array", "maxItems": 16, "items": {"type": "object", "required": ["relation", "block_id"], "properties": {"relation": {"$ref": "#/$defs/relations"}, "block_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}, "additionalProperties": false}},
+        "unresolved": {"type": "array", "maxItems": 32, "items": {"type": "string", "maxLength": 120}}, "eligible_for_answer_index": {"const": false}
+      }, "additionalProperties": false
+    },
+    "reviewRecord": {
+      "type": "object", "required": ["block_id", "block_revision", "linked_revisions", "state", "reviewer", "reason", "checks", "updated_at", "eligible_for_answer_index"],
+      "properties": {
+        "block_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "block_revision": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "linked_revisions": {"type": "array", "maxItems": 16, "items": {"type": "object", "required": ["relation", "block_id", "revision_id"]}},
+        "state": {"enum": ["included", "excluded"]}, "reviewer": {"type": "string", "minLength": 1, "maxLength": 80}, "reason": {"type": "string", "minLength": 1, "maxLength": 2000},
+        "checks": {"$ref": "#/$defs/reviewChecks"}, "updated_at": {"type": "string", "format": "date-time"}, "eligible_for_answer_index": {"const": false}
+      }, "additionalProperties": false
+    }
+  }
+}

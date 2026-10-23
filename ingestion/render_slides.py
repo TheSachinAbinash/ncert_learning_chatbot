@@ -46,7 +46,7 @@ def convert(command,timeout=90):
     return stdout.decode("utf-8",errors="replace")[:2000]
 
 
-def render_job(store,job,output,executable=None):
+def render_job(store,job,output,executable=None,*,region_requests=None):
     executable=Path(executable) if executable else libreoffice_path()
     if executable is None or not executable.is_file():raise InspectionError("LibreOffice is unavailable; no slide render was fabricated.")
     with store.connection() as connection:row=store.row(connection,job)
@@ -59,6 +59,7 @@ def render_job(store,job,output,executable=None):
         adapter=PptxAdapter(data,{"ocr":"disabled","language":"en-US"})
         try:
             expected_aspect=adapter.width/adapter.height
+            source_size_emu=[adapter.width,adapter.height]
             for name in adapter.package.names:
                 if name.lower().startswith("ppt/embeddings/"):
                     raise InspectionError("Embedded active/OLE content is not allowed in the renderer.")
@@ -74,6 +75,15 @@ def render_job(store,job,output,executable=None):
         finally:adapter.close()
         status=store.status(job)
         selected=[u["number"] for u in status["units"]]
+        requests=region_requests or [];region_ids=set()
+        if not isinstance(requests,list) or len(requests)>16:raise InspectionError('Select at most sixteen original slide regions per conversion.')
+        from .region_inputs import bounds
+        for request in requests:
+            if (not isinstance(request,dict) or set(request)!={'id','unit_number','bbox'} or not isinstance(request['id'],str)
+                or not re.fullmatch(r'[0-9a-f]{64}',request['id']) or request['id'] in region_ids
+                or type(request['unit_number']) is not int or request['unit_number'] not in selected):
+                raise InspectionError('Invalid or duplicate original slide region.')
+            bounds(request['bbox']);region_ids.add(request['id'])
         temp_root=Path("tmp/ingestion-render").resolve();temp_root.mkdir(parents=True,exist_ok=True)
         with tempfile.TemporaryDirectory(dir=temp_root) as directory:
             working=Path(directory).resolve()
@@ -94,7 +104,7 @@ def render_job(store,job,output,executable=None):
             pdf=working/"source.pdf"
             if not pdf.is_file() or pdf.stat().st_size>16*MIB:raise InspectionError("Slide conversion produced no PDF or exceeded 16 MiB.")
             rendered=pdfium.PdfDocument(str(pdf))
-            pages=[];images={}
+            pages=[];images={};regions=[]
             try:
                 if len(rendered)!=row["source_units"]:raise InspectionError("Rendered slide count differs; hidden-slide/source alignment cannot be trusted.")
                 for number in selected:
@@ -111,11 +121,25 @@ def render_job(store,job,output,executable=None):
                     name=f"render-{number:03d}.jpg";images[name]=payload
                     pages.append({"unit_number":number,"file":name,"sha256":digest(payload),"width_points":width,"height_points":height})
             finally:rendered.close()
+            if requests:
+                from .adapters import PdfAdapter
+                converted=pdf.read_bytes();adapter=PdfAdapter(converted,{'ocr':'disabled','language':'en-US'})
+                try:
+                    for request in requests:
+                        png,preparation=adapter.vision_region(request['unit_number'],request['bbox'])
+                        preparation['source_conversion']={'recipe_id':'pptx-pdf-region-v1','source_document_id':'sha256:'+row['fingerprint'],
+                            'converted_pdf_sha256':digest(converted),'engine':version,'source_unit_number':request['unit_number'],
+                            'source_size_emu':source_size_emu,'source_units':row['source_units'],'hidden_slides_rendered':True}
+                        name=f"region-{request['id']}.png";images[name]=png
+                        if sum(len(b) for b in images.values())>8*MIB:raise InspectionError('Rendered slide region assets exceed 8 MiB.')
+                        regions.append({'id':request['id'],'unit_number':request['unit_number'],'file':name,'sha256':digest(png),'preparation':preparation})
+                finally:adapter.close()
         manifest={"schema_version":1,"kind":"source_slide_renderings","job_id":job,
             "document_id":"sha256:"+row["fingerprint"],"source_units":row["source_units"],"engine":version,
             "hidden_slides_included":True,"pages":pages,"eligible_for_answer_index":False,
             "limitations":["LibreOffice rendering can differ from PowerPoint fonts and effects; compare before verifying.",
                             "A rendered image does not verify scientific content or transcription."]}
+        if regions:manifest['regions']=regions
         encoded=json.dumps(manifest,ensure_ascii=False,separators=(",",":"))
         if len(encoded.encode("utf-8"))+sum(len(b) for b in images.values())>8*MIB:raise InspectionError("Selected slide previews exceed 8 MiB.")
         output.mkdir(parents=True,exist_ok=False)

@@ -127,6 +127,11 @@ def build_pack(material,session,*,title,version,mode="draft"):
 
 
 def validate_pack(pack):
+    if isinstance(pack,dict) and pack.get('kind')=='ncert_canonical_source_pack':
+        from .canonical_content import validate_canonical_pack
+        validate_canonical_pack(pack)
+        return {'valid':True,'mode':pack['mode'],'content_id':pack['content_id'],'canonical_content_version':1,
+                'blocks':len(pack['content']['blocks']),'eligible_for_answer_index':False}
     fields={"schema_version","kind","title","version","mode","content_id","source_material","review_session","readiness",
             "entries","excluded_units","eligible_for_answer_index","answer_policy"}
     require(isinstance(pack,dict) and set(pack)==fields and type(pack["schema_version"]) is int and pack["schema_version"]==SCHEMA_VERSION

@@ -16,6 +16,8 @@ def main():
     resolve=commands.add_parser('resolve');resolve.add_argument('citation',type=Path)
     unit=commands.add_parser('unit');unit.add_argument('unit_key')
     span=commands.add_parser('span');span.add_argument('span_id')
+    block=commands.add_parser('block');block.add_argument('block_id')
+    bookmark=commands.add_parser('bookmark');bookmark.add_argument('bookmark',type=Path)
     args=parser.parse_args()
     try:
         library=Library(args.library)
@@ -23,6 +25,8 @@ def main():
         elif args.action=='resolve':result=library.resolve_citation(read_json(args.citation,4096))
         elif args.action=='unit':result=library.read_unit(args.unit_key)
         elif args.action=='span':result=library.read_span(args.span_id)
+        elif args.action=='block':result=library.read_block(args.block_id)
+        elif args.action=='bookmark':result=library.resolve_bookmark(read_json(args.bookmark,4096))
         else:result=library.search(args.query,mode=args.mode,book_id=args.book_id,chapter_id=args.chapter_id,subject=args.subject,
                                    class_level=args.class_level,edition=args.edition,limit=args.limit)
         print(json.dumps(result,ensure_ascii=True))

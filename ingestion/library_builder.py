@@ -57,16 +57,24 @@ def validate_catalog(pack,catalog):
 
 
 def build(pack,catalog,output):
-    validate_pack(pack)
+    canonical_pack=None
+    if pack.get('kind')=='ncert_canonical_source_pack':
+        from .canonical_content import validate_canonical_pack
+        validate_canonical_pack(pack);canonical_pack=pack
+        require(pack['mode']=='reviewed','Only reviewed canonical content can enter source lookup.')
+        require(catalog['pack_content_id']==pack['content_id'],'Catalog must match this exact canonical pack version.')
+        pack=canonical_pack['source_pack']
+    else:validate_pack(pack)
     require(pack['mode']=='reviewed',"Only a reviewed source pack can enter source lookup.")
-    books,chapters,mapped=validate_catalog(pack,catalog)
+    books,chapters,mapped=validate_catalog(pack,{**catalog,'pack_content_id':pack['content_id']} if canonical_pack else catalog)
     snapshots=[json.loads(j) for j in pack['source_material']['job_snapshots_json']]
     source_counts={(j['source']['id'],j['document_id']):j['source_units'] for j in snapshots}
     coverage=[{'book_id':b['id'],'source_units':source_counts[(b['source_id'],b['document_id'])],
                'included_units':sum(u['book_id']==b['id'] for u in mapped.values()),'scope':'selected reviewed units only'} for b in books.values()]
-    descriptor={'pack_content_id':pack['content_id'],'title':pack['title'],'version':pack['version'],
+    descriptor={'pack_content_id':(canonical_pack or pack)['content_id'],'title':pack['title'],'version':pack['version'],
                 'source_authority':'unverified','coverage':coverage,'excluded_units':pack['excluded_units'],
                 'answer_policy':'not_approved_for_answers','eligible_for_answer_index':False}
+    if canonical_pack:descriptor['canonical_content_version']=1
     library_id='sha256:'+digest({'descriptor':descriptor,'catalog':catalog})
     output=Path(output).resolve();require(not output.exists(),"Library output exists; choose a new file.")
     output.parent.mkdir(parents=True,exist_ok=True)
@@ -74,36 +82,55 @@ def build(pack,catalog,output):
         workspace=Path(directory).resolve();require(workspace.is_relative_to(output.parent),'Invalid library staging directory.')
         temporary=workspace/'library.sqlite3';connection=sqlite3.connect(temporary)
         try:
-            connection.executescript(f'''PRAGMA application_id={APPLICATION_ID}; PRAGMA user_version=2;
+            connection.executescript(f'''PRAGMA application_id={APPLICATION_ID}; PRAGMA user_version={3 if canonical_pack else 2};
                 CREATE TABLE metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL);
                 CREATE TABLE spans(id TEXT PRIMARY KEY,unit_key TEXT NOT NULL,text TEXT NOT NULL,data TEXT NOT NULL,sha256 TEXT NOT NULL);
                 CREATE TABLE units(id TEXT PRIMARY KEY,data TEXT NOT NULL,sha256 TEXT NOT NULL);
                 CREATE TABLE assets(path TEXT PRIMARY KEY,data BLOB NOT NULL,sha256 TEXT NOT NULL);
                 CREATE VIRTUAL TABLE span_search USING fts5(text,tokenize='unicode61 remove_diacritics 0');''')
+            if canonical_pack:
+                connection.executescript('''CREATE TABLE blocks(id TEXT PRIMARY KEY,revision_id TEXT NOT NULL,data TEXT NOT NULL,sha256 TEXT NOT NULL);
+                    CREATE TABLE content_views(id TEXT PRIMARY KEY,unit_key TEXT NOT NULL,text TEXT NOT NULL,data TEXT NOT NULL,sha256 TEXT NOT NULL);
+                    CREATE TABLE view_spans(view_id TEXT NOT NULL,span_id TEXT NOT NULL,PRIMARY KEY(view_id,span_id));
+                    CREATE VIRTUAL TABLE content_search USING fts5(text,tokenize='unicode61 remove_diacritics 0');''')
             for key,value in [('descriptor',descriptor),('catalog',catalog),('library_id',library_id)]:
                 connection.execute('INSERT INTO metadata VALUES(?,?)',(key,canonical(value)))
             required_assets=set()
             for entry in pack['entries']:
                 if entry['source_preview']:required_assets.add(entry['source_preview'])
-                required_assets.update(v['preview'] for v in entry['figures'] if v.get('preview'))
+                figures=entry['figures'];texts=entry['text_spans'];views=[];blocks=[]
+                if canonical_pack:
+                    from .canonical_compile import unit_records
+                    texts,views,blocks,figures=unit_records(canonical_pack,entry['unit_key'])
+                required_assets.update(v['preview'] for v in figures if v.get('preview'))
                 mapping=mapped[entry['unit_key']];book=books[mapping['book_id']];chapter=chapters[(book['id'],mapping['chapter_id'])]
                 source={**book,'chapter_id':chapter['id'],'chapter_title':chapter['title'],
                         'physical_unit_number':entry['source_unit_number'],'source_kind':entry['source_kind'],
                         'source_visibility':entry['source_visibility'],'hidden_source_included':entry['hidden_source_included'],
                         'printed_page_label':mapping['printed_page_label'],'unit_key':entry['unit_key'],'source_authority':'unverified'}
                 unit_data={'unit_key':entry['unit_key'],'source':source,'source_preview':entry['source_preview'],
-                           'figures':entry['figures'],'raw_table_candidates':entry['raw_table_candidates'],
+                           'figures':figures,'raw_table_candidates':[] if canonical_pack else entry['raw_table_candidates'],
                            'span_ids':[],'eligible_for_answer_index':False}
-                for span in entry['text_spans']:
-                    span_id=digest([pack['content_id'],entry['unit_key'],span['target_key'],span['revision']])
+                if canonical_pack:
+                    unit_data.update(block_ids=[b['id'] for b in blocks],coverage=[r for r in canonical_pack['coverage'] if r['unit_key']==entry['unit_key']])
+                for span in texts:
+                    span_id=span['id'] if canonical_pack else digest([pack['content_id'],entry['unit_key'],span['target_key'],span['revision']])
                     unit_data['span_ids'].append(span_id)
                     data={'id':span_id,'text':span['text'],'raw_text':span['raw_text'],'revision':span['revision'],
                           'source':source,'bbox':span['bbox'],'context':span['context'],'source_preview':entry['source_preview'],
-                          'figures':entry['figures'],'eligible_for_answer_index':False}
+                          'figures':span['figures'] if canonical_pack else figures,'eligible_for_answer_index':False}
                     cursor=connection.execute('INSERT INTO spans VALUES(?,?,?,?,?)',(span_id,entry['unit_key'],span['text'],canonical(data),digest(data)))
                     connection.execute('INSERT INTO span_search(rowid,text) VALUES(?,?)',(cursor.lastrowid,span['text']))
+                for block in blocks:
+                    data={**block,'source':source,'source_preview':entry['source_preview']}
+                    connection.execute('INSERT INTO blocks VALUES(?,?,?,?)',(block['id'],block['revision_id'],canonical(data),digest(data)))
+                for view in views:
+                    cursor=connection.execute('INSERT INTO content_views VALUES(?,?,?,?,?)',(view['id'],entry['unit_key'],view['text'],canonical(view),digest(view)))
+                    connection.execute('INSERT INTO content_search(rowid,text) VALUES(?,?)',(cursor.lastrowid,view['text']))
+                    for span_id in sorted({c['span_id'] for c in view['components'] if c['span_id'] is not None}):
+                        connection.execute('INSERT INTO view_spans VALUES(?,?)',(view['id'],span_id))
                 connection.execute('INSERT INTO units VALUES(?,?,?)',(entry['unit_key'],canonical(unit_data),digest(unit_data)))
-            for asset in pack['source_material']['assets']:
+            for asset in [*pack['source_material']['assets'],*((canonical_pack or {}).get('assets',[]))]:
                 if asset['path'] not in required_assets:continue
                 connection.execute('INSERT INTO assets VALUES(?,?,?)',(asset['path'],base64.b64decode(asset['data_base64'],validate=True),asset['sha256']))
             connection.commit()

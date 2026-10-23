@@ -1,0 +1,979 @@
+{
+  "schema_version": 1,
+  "content": {
+    "schema_version": 1,
+    "kind": "canonical_source_content",
+    "units": [
+      {
+        "unit_key": "fixture:1",
+        "source_id": "original-fixture",
+        "document_id": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "unit_number": 1,
+        "source_binding": {
+          "checkpoint_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "preview_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "texts_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "source_visibility": "not_applicable"
+        },
+        "source_geometry": null,
+        "size": [
+          600.5,
+          800
+        ]
+      },
+      {
+        "unit_key": "fixture:2",
+        "source_id": "original-fixture",
+        "document_id": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "unit_number": 2,
+        "source_binding": {
+          "checkpoint_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "preview_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "texts_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "source_visibility": "not_applicable"
+        },
+        "source_geometry": null,
+        "size": [
+          600.5,
+          800
+        ]
+      }
+    ],
+    "blocks": [
+      {
+        "id": "68234da722fa15fc57698412202c98844785d89f61030852d8d184ab5ea2ebf6",
+        "revision_id": "f0ed3bc67330b8f0b8d61c1bd796bee86fbb1d4ee534950e439b0234f7504460",
+        "anchor": "paragraph",
+        "unit_key": "fixture:1",
+        "kind": "paragraph",
+        "order": 0,
+        "bbox": [
+          0,
+          1e-07,
+          1,
+          0.25
+        ],
+        "text": "🧪 Current is I.",
+        "source_ranges": [],
+        "method": "manual_source_annotation",
+        "origin": null,
+        "table": null,
+        "asset": null,
+        "links": [
+          {
+            "relation": "continues",
+            "block_id": "612130c7ef17ccd43a45d015b2a82a06ac68e57b809e0ba747ba8ecd44dff6a0"
+          }
+        ],
+        "unresolved": [],
+        "eligible_for_answer_index": false
+      },
+      {
+        "id": "612130c7ef17ccd43a45d015b2a82a06ac68e57b809e0ba747ba8ecd44dff6a0",
+        "revision_id": "cd10bf1f3b52e136970d771c510709d68427a342074649ce790c00df20c7c0cd",
+        "anchor": "continued",
+        "unit_key": "fixture:2",
+        "kind": "paragraph",
+        "order": 0,
+        "bbox": null,
+        "text": "Continued source discussion.",
+        "source_ranges": [],
+        "method": "manual_source_annotation",
+        "origin": null,
+        "table": null,
+        "asset": null,
+        "links": [],
+        "unresolved": [],
+        "eligible_for_answer_index": false
+      },
+      {
+        "id": "78f117c533bbe800044a9fffc465a56373f7a7c7c2dc4222b4a9abfb3578ca1f",
+        "revision_id": "3afeb3c43575487d3a1e4de8be9401dfeff224c426cc44ea05a725eef4159998",
+        "anchor": "equation",
+        "unit_key": "fixture:1",
+        "kind": "equation",
+        "order": 1,
+        "bbox": null,
+        "text": "V = I R",
+        "source_ranges": [],
+        "method": "manual_source_annotation",
+        "origin": null,
+        "table": null,
+        "asset": null,
+        "links": [
+          {
+            "relation": "defines",
+            "block_id": "68234da722fa15fc57698412202c98844785d89f61030852d8d184ab5ea2ebf6"
+          }
+        ],
+        "unresolved": [],
+        "eligible_for_answer_index": false
+      },
+      {
+        "id": "1ce9e46a02de3510564a2ad733e6d740913320c1a9e9372d46b4bdf25c9d3b2c",
+        "revision_id": "ef7fc02bf7927b36786de5ba91a7d017e9d4bfc5b463a0bb999d97606796a185",
+        "anchor": "table",
+        "unit_key": "fixture:1",
+        "kind": "table",
+        "order": 2,
+        "bbox": [
+          0.1,
+          0.3,
+          0.9,
+          0.6
+        ],
+        "text": null,
+        "source_ranges": [],
+        "method": "manual_source_annotation",
+        "origin": null,
+        "table": {
+          "rows": 3,
+          "columns": 2,
+          "header_rows": [
+            0
+          ],
+          "header_columns": [
+            0
+          ],
+          "cells": [
+            {
+              "row": 0,
+              "column": 0,
+              "row_span": 1,
+              "column_span": 1,
+              "state": "value",
+              "text": "Material",
+              "bbox": null,
+              "source_ranges": [],
+              "covered_by": null
+            },
+            {
+              "row": 0,
+              "column": 1,
+              "row_span": 1,
+              "column_span": 1,
+              "state": "value",
+              "text": "Value",
+              "bbox": null,
+              "source_ranges": [],
+              "covered_by": null
+            },
+            {
+              "row": 1,
+              "column": 0,
+              "row_span": 1,
+              "column_span": 1,
+              "state": "value",
+              "text": "Cu",
+              "bbox": null,
+              "source_ranges": [],
+              "covered_by": null
+            },
+            {
+              "row": 1,
+              "column": 1,
+              "row_span": 1,
+              "column_span": 1,
+              "state": "value",
+              "text": "2",
+              "bbox": null,
+              "source_ranges": [],
+              "covered_by": null
+            },
+            {
+              "row": 2,
+              "column": 0,
+              "row_span": 1,
+              "column_span": 2,
+              "state": "value",
+              "text": "No reading",
+              "bbox": null,
+              "source_ranges": [],
+              "covered_by": null
+            },
+            {
+              "row": 2,
+              "column": 1,
+              "row_span": null,
+              "column_span": null,
+              "state": "covered",
+              "text": null,
+              "bbox": null,
+              "source_ranges": [],
+              "covered_by": [
+                2,
+                0
+              ]
+            }
+          ]
+        },
+        "asset": null,
+        "links": [],
+        "unresolved": [],
+        "eligible_for_answer_index": false
+      },
+      {
+        "id": "4b9c14cb8d9f7ba4fb6e48d4d34fa9113ccc27be327f90e756848231b98b263b",
+        "revision_id": "6ee8a620de8e377c6dbf4977ecb865f819e0da02abff170b8c90387d16994c8b",
+        "anchor": "figure",
+        "unit_key": "fixture:1",
+        "kind": "figure",
+        "order": 3,
+        "bbox": [
+          0.1,
+          0.6,
+          0.9,
+          0.9
+        ],
+        "text": null,
+        "source_ranges": [],
+        "method": "manual_source_annotation",
+        "origin": null,
+        "table": null,
+        "asset": null,
+        "links": [],
+        "unresolved": [],
+        "eligible_for_answer_index": false
+      }
+    ],
+    "eligible_for_answer_index": false
+  },
+  "reviews": {
+    "schema_version": 1,
+    "kind": "canonical_structure_reviews",
+    "records": [
+      {
+        "block_id": "68234da722fa15fc57698412202c98844785d89f61030852d8d184ab5ea2ebf6",
+        "block_revision": "f0ed3bc67330b8f0b8d61c1bd796bee86fbb1d4ee534950e439b0234f7504460",
+        "state": "included",
+        "reviewer": "AUTOMATED POLICY FIXTURE",
+        "reason": "Original conformance case, not source approval.",
+        "checks": {
+          "coverage_checked": true,
+          "source_compared": true,
+          "structure_checked": true,
+          "geometry_checked": true
+        },
+        "updated_at": "2026-10-23T12:00:00.000Z",
+        "eligible_for_answer_index": false,
+        "linked_revisions": [
+          {
+            "relation": "continues",
+            "block_id": "612130c7ef17ccd43a45d015b2a82a06ac68e57b809e0ba747ba8ecd44dff6a0",
+            "revision_id": "cd10bf1f3b52e136970d771c510709d68427a342074649ce790c00df20c7c0cd"
+          }
+        ]
+      },
+      {
+        "block_id": "612130c7ef17ccd43a45d015b2a82a06ac68e57b809e0ba747ba8ecd44dff6a0",
+        "block_revision": "cd10bf1f3b52e136970d771c510709d68427a342074649ce790c00df20c7c0cd",
+        "state": "included",
+        "reviewer": "AUTOMATED POLICY FIXTURE",
+        "reason": "Original conformance case, not source approval.",
+        "checks": {
+          "coverage_checked": true,
+          "source_compared": true,
+          "structure_checked": true,
+          "geometry_checked": true
+        },
+        "updated_at": "2026-10-23T12:00:00.000Z",
+        "eligible_for_answer_index": false,
+        "linked_revisions": []
+      },
+      {
+        "block_id": "78f117c533bbe800044a9fffc465a56373f7a7c7c2dc4222b4a9abfb3578ca1f",
+        "block_revision": "3afeb3c43575487d3a1e4de8be9401dfeff224c426cc44ea05a725eef4159998",
+        "state": "included",
+        "reviewer": "AUTOMATED POLICY FIXTURE",
+        "reason": "Original conformance case, not source approval.",
+        "checks": {
+          "coverage_checked": true,
+          "source_compared": true,
+          "structure_checked": true,
+          "geometry_checked": true
+        },
+        "updated_at": "2026-10-23T12:00:00.000Z",
+        "eligible_for_answer_index": false,
+        "linked_revisions": [
+          {
+            "relation": "defines",
+            "block_id": "68234da722fa15fc57698412202c98844785d89f61030852d8d184ab5ea2ebf6",
+            "revision_id": "f0ed3bc67330b8f0b8d61c1bd796bee86fbb1d4ee534950e439b0234f7504460"
+          }
+        ]
+      },
+      {
+        "block_id": "1ce9e46a02de3510564a2ad733e6d740913320c1a9e9372d46b4bdf25c9d3b2c",
+        "block_revision": "ef7fc02bf7927b36786de5ba91a7d017e9d4bfc5b463a0bb999d97606796a185",
+        "state": "included",
+        "reviewer": "AUTOMATED POLICY FIXTURE",
+        "reason": "Original conformance case, not source approval.",
+        "checks": {
+          "coverage_checked": true,
+          "source_compared": true,
+          "structure_checked": true,
+          "geometry_checked": true
+        },
+        "updated_at": "2026-10-23T12:00:00.000Z",
+        "eligible_for_answer_index": false,
+        "linked_revisions": []
+      },
+      {
+        "block_id": "4b9c14cb8d9f7ba4fb6e48d4d34fa9113ccc27be327f90e756848231b98b263b",
+        "block_revision": "6ee8a620de8e377c6dbf4977ecb865f819e0da02abff170b8c90387d16994c8b",
+        "state": "excluded",
+        "reviewer": "AUTOMATED POLICY FIXTURE",
+        "reason": "Original conformance case, not source approval.",
+        "checks": {
+          "coverage_checked": false,
+          "source_compared": false,
+          "structure_checked": false,
+          "geometry_checked": false
+        },
+        "updated_at": "2026-10-23T12:00:00.000Z",
+        "eligible_for_answer_index": false,
+        "linked_revisions": []
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "reviewed graph with explicit merged owner",
+      "patches": [],
+      "expected": true,
+      "phase": "reviews",
+      "seal": true
+    },
+    {
+      "name": "observed empty is distinct from missing",
+      "patches": [
+        {
+          "root": "content",
+          "path": [
+            "blocks",
+            3,
+            "table",
+            "cells",
+            3,
+            "state"
+          ],
+          "value": "empty"
+        },
+        {
+          "root": "content",
+          "path": [
+            "blocks",
+            3,
+            "table",
+            "cells",
+            3,
+            "text"
+          ],
+          "value": ""
+        }
+      ],
+      "expected": true,
+      "phase": "reviews",
+      "seal": true
+    },
+    {
+      "name": "missing slot is retained without invented text",
+      "patches": [
+        {
+          "root": "content",
+          "path": [
+            "blocks",
+            3,
+            "table",
+            "cells",
+            3,
+            "state"
+          ],
+          "value": "missing"
+        },
+        {
+          "root": "content",
+          "path": [
+            "blocks",
+            3,
+            "table",
+            "cells",
+            3,
+            "text"
+          ],
+          "value": null
+        }
+      ],
+      "expected": true,
+      "phase": "reviews",
+      "seal": true
+    },
+    {
+      "name": "draft unresolved slot",
+      "patches": [
+        {
+          "root": "content",
+          "path": [
+            "blocks",
+            3,
+            "table",
+            "cells",
+            3,
+            "state"
+          ],
+          "value": "unresolved"
+        },
+        {
+          "root": "content",
+          "path": [
+            "blocks",
+            3,
+            "table",
+            "cells",
+            3,
+            "row_span"
+          ],
+          "value": null
+        },
+        {
+          "root": "content",
+          "path": [
+            "blocks",
+            3,
+            "table",
+            "cells",
+            3,
+            "column_span"
+          ],
+          "value": null
+        }
+      ],
+      "expected": true,
+      "phase": "content",
+      "seal": true
+    },
+    {
+      "name": "orphan covered slot",
+      "patches": [
+        {
+          "root": "content",
+          "path": [
+            "blocks",
+            3,
+            "table",
+            "cells",
+            5,
+            "covered_by"
+          ],
+          "value": [
+            1,
+            0
+          ]
+        }
+      ],
+      "expected": false,
+      "phase": "content",
+      "seal": true
+    },
+    {
+      "name": "overlapping merge owners",
+      "patches": [
+        {
+          "root": "content",
+          "path": [
+            "blocks",
+            3,
+            "table",
+            "cells",
+            2,
+            "column_span"
+          ],
+          "value": 2
+        }
+      ],
+      "expected": false,
+      "phase": "content",
+      "seal": true
+    },
+    {
+      "name": "invented missing cell",
+      "patches": [
+        {
+          "root": "content",
+          "path": [
+            "blocks",
+            3,
+            "table",
+            "cells",
+            3,
+            "state"
+          ],
+          "value": "missing"
+        }
+      ],
+      "expected": false,
+      "phase": "content",
+      "seal": true
+    },
+    {
+      "name": "duplicate cell position",
+      "patches": [
+        {
+          "root": "content",
+          "path": [
+            "blocks",
+            3,
+            "table",
+            "cells",
+            3,
+            "column"
+          ],
+          "value": 0
+        }
+      ],
+      "expected": false,
+      "phase": "content",
+      "seal": true
+    },
+    {
+      "name": "missing grid slot",
+      "patches": [
+        {
+          "root": "content",
+          "path": [
+            "blocks",
+            3,
+            "table",
+            "cells"
+          ],
+          "value": [
+            {
+              "row": 0,
+              "column": 0,
+              "row_span": 1,
+              "column_span": 1,
+              "state": "value",
+              "text": "Material",
+              "bbox": null,
+              "source_ranges": [],
+              "covered_by": null
+            },
+            {
+              "row": 0,
+              "column": 1,
+              "row_span": 1,
+              "column_span": 1,
+              "state": "value",
+              "text": "Value",
+              "bbox": null,
+              "source_ranges": [],
+              "covered_by": null
+            },
+            {
+              "row": 1,
+              "column": 0,
+              "row_span": 1,
+              "column_span": 1,
+              "state": "value",
+              "text": "Cu",
+              "bbox": null,
+              "source_ranges": [],
+              "covered_by": null
+            },
+            {
+              "row": 1,
+              "column": 1,
+              "row_span": 1,
+              "column_span": 1,
+              "state": "value",
+              "text": "2",
+              "bbox": null,
+              "source_ranges": [],
+              "covered_by": null
+            },
+            {
+              "row": 2,
+              "column": 0,
+              "row_span": 1,
+              "column_span": 2,
+              "state": "value",
+              "text": "No reading",
+              "bbox": null,
+              "source_ranges": [],
+              "covered_by": null
+            }
+          ]
+        }
+      ],
+      "expected": false,
+      "phase": "content",
+      "seal": true
+    },
+    {
+      "name": "out of bounds merge",
+      "patches": [
+        {
+          "root": "content",
+          "path": [
+            "blocks",
+            3,
+            "table",
+            "cells",
+            4,
+            "column_span"
+          ],
+          "value": 3
+        }
+      ],
+      "expected": false,
+      "phase": "content",
+      "seal": true
+    },
+    {
+      "name": "wrong header type",
+      "patches": [
+        {
+          "root": "content",
+          "path": [
+            "blocks",
+            3,
+            "table",
+            "header_rows"
+          ],
+          "value": true
+        }
+      ],
+      "expected": false,
+      "phase": "content",
+      "seal": true
+    },
+    {
+      "name": "duplicate reading order",
+      "patches": [
+        {
+          "root": "content",
+          "path": [
+            "blocks",
+            2,
+            "order"
+          ],
+          "value": 0
+        }
+      ],
+      "expected": false,
+      "phase": "content",
+      "seal": true
+    },
+    {
+      "name": "unknown link",
+      "patches": [
+        {
+          "root": "content",
+          "path": [
+            "blocks",
+            2,
+            "links",
+            0,
+            "block_id"
+          ],
+          "value": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      ],
+      "expected": false,
+      "phase": "content",
+      "seal": true
+    },
+    {
+      "name": "cross-edition relationship",
+      "patches": [
+        {
+          "root": "content",
+          "path": [
+            "units",
+            1,
+            "document_id"
+          ],
+          "value": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+        }
+      ],
+      "expected": false,
+      "phase": "content",
+      "seal": true
+    },
+    {
+      "name": "cyclic continuation",
+      "patches": [
+        {
+          "root": "content",
+          "path": [
+            "blocks",
+            1,
+            "links"
+          ],
+          "value": [
+            {
+              "relation": "continues",
+              "block_id": "68234da722fa15fc57698412202c98844785d89f61030852d8d184ab5ea2ebf6"
+            }
+          ]
+        }
+      ],
+      "expected": false,
+      "phase": "content",
+      "seal": true
+    },
+    {
+      "name": "incorrect caption relationship",
+      "patches": [
+        {
+          "root": "content",
+          "path": [
+            "blocks",
+            2,
+            "links",
+            0,
+            "relation"
+          ],
+          "value": "caption"
+        }
+      ],
+      "expected": false,
+      "phase": "content",
+      "seal": true
+    },
+    {
+      "name": "outside source crop",
+      "patches": [
+        {
+          "root": "content",
+          "path": [
+            "blocks",
+            0,
+            "bbox"
+          ],
+          "value": [
+            0,
+            0,
+            2,
+            1
+          ]
+        }
+      ],
+      "expected": false,
+      "phase": "content",
+      "seal": true
+    },
+    {
+      "name": "false answer approval",
+      "patches": [
+        {
+          "root": "content",
+          "path": [
+            "eligible_for_answer_index"
+          ],
+          "value": true
+        }
+      ],
+      "expected": false,
+      "phase": "content",
+      "seal": true
+    },
+    {
+      "name": "changed source binding",
+      "patches": [
+        {
+          "root": "content",
+          "path": [
+            "units",
+            0,
+            "source_binding",
+            "source_visibility"
+          ],
+          "value": "invented"
+        }
+      ],
+      "expected": false,
+      "phase": "content",
+      "seal": true
+    },
+    {
+      "name": "stale content revision",
+      "patches": [
+        {
+          "root": "content",
+          "path": [
+            "blocks",
+            0,
+            "text"
+          ],
+          "value": "changed"
+        }
+      ],
+      "expected": false,
+      "phase": "content",
+      "seal": false
+    },
+    {
+      "name": "unresolved topology cannot be included",
+      "patches": [
+        {
+          "root": "content",
+          "path": [
+            "blocks",
+            3,
+            "table",
+            "header_rows"
+          ],
+          "value": null
+        }
+      ],
+      "expected": false,
+      "phase": "reviews",
+      "seal": true
+    },
+    {
+      "name": "figure inclusion needs original crop",
+      "patches": [
+        {
+          "root": "reviews",
+          "path": [
+            "records",
+            4,
+            "state"
+          ],
+          "value": "included"
+        },
+        {
+          "root": "reviews",
+          "path": [
+            "records",
+            4,
+            "checks"
+          ],
+          "value": {
+            "coverage_checked": true,
+            "source_compared": true,
+            "structure_checked": true,
+            "geometry_checked": true
+          }
+        }
+      ],
+      "expected": false,
+      "phase": "reviews",
+      "seal": true
+    },
+    {
+      "name": "included link to excluded content",
+      "patches": [
+        {
+          "root": "reviews",
+          "path": [
+            "records",
+            1,
+            "state"
+          ],
+          "value": "excluded"
+        },
+        {
+          "root": "reviews",
+          "path": [
+            "records",
+            1,
+            "checks"
+          ],
+          "value": {
+            "coverage_checked": false,
+            "source_compared": false,
+            "structure_checked": false,
+            "geometry_checked": false
+          }
+        }
+      ],
+      "expected": false,
+      "phase": "reviews",
+      "seal": true
+    },
+    {
+      "name": "review checks cannot be partial",
+      "patches": [
+        {
+          "root": "reviews",
+          "path": [
+            "records",
+            0,
+            "checks",
+            "coverage_checked"
+          ],
+          "value": false
+        }
+      ],
+      "expected": false,
+      "phase": "reviews",
+      "seal": true
+    },
+    {
+      "name": "exclusion cannot verify source",
+      "patches": [
+        {
+          "root": "reviews",
+          "path": [
+            "records",
+            4,
+            "checks",
+            "source_compared"
+          ],
+          "value": true
+        }
+      ],
+      "expected": false,
+      "phase": "reviews",
+      "seal": true
+    },
+    {
+      "name": "stale review revision",
+      "patches": [
+        {
+          "root": "reviews",
+          "path": [
+            "records",
+            0,
+            "block_revision"
+          ],
+          "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "expected": false,
+      "phase": "reviews",
+      "seal": false
+    },
+    {
+      "name": "related content review snapshot is stale",
+      "patches": [
+        {
+          "root": "reviews",
+          "path": [
+            "records",
+            0,
+            "linked_revisions",
+            0,
+            "revision_id"
+          ],
+          "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "expected": false,
+      "phase": "reviews",
+      "seal": false
+    }
+  ],
+  "hash_vectors": [
+    {
+      "value": {
+        "float": 1e-07,
+        "same": 1.0,
+        "🧪": 2
+      },
+      "sha256": "63950fe7972b9ddb5dc5b264610123d2fedca91583b9c4d11ebb503e14f69eee"
+    }
+  ]
+}
