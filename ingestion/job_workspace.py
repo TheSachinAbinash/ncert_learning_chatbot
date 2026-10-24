@@ -14,7 +14,7 @@ from .review import read_json
 from .review_contract import browser_contract
 
 
-def build_workspace(store, jobs, output, *, renderings_root=None, session_path=None):
+def build_workspace(store, jobs, output, *, renderings_root=None, session_path=None, runner=None):
     if not 1 <= len(jobs) <= 10 or len(jobs) != len(set(jobs)):
         raise InspectionError("Select between 1 and 10 distinct jobs.")
     # Check identifiers before creating output paths; export locks each job in turn.
@@ -35,7 +35,7 @@ def build_workspace(store, jobs, output, *, renderings_root=None, session_path=N
     session=read_json(session_path) if session_path else empty_session(bundle)
     validate_session(session,bundle)
     payload = json.dumps({"schema_version":1,"kind":"job_source_review_workspace","store_path":store.path.as_posix(),
-                         "jobs":snapshots,"review_bundle":bundle,"review_session":session,"pack_source":material},ensure_ascii=False).replace("<","\\u003c").replace(">","\\u003e")
+                         "runner":runner,"jobs":snapshots,"review_bundle":bundle,"review_session":session,"pack_source":material},ensure_ascii=False).replace("<","\\u003c").replace(">","\\u003e")
     ui = Path(__file__).with_name("ui")
     template = (ui/"jobs.html").read_text(encoding="utf-8")
     if template.count("__JOB_DATA__") != 1:

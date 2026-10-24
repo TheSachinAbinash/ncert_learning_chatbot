@@ -11,6 +11,11 @@
     return `${job.job_id}/${name}`;
   }
   function resultFor(job,number){const found=job.results.filter(r=>r.unit_number===number);if(found.length>1)throw new Error('Ambiguous unit result.');return found[0] || null;}
+  function runnerPrefix(data){
+    const quote=value=>`'${value.replaceAll("'","''")}'`;
+    if(data.runner?.kind==='bounded_documents')return `python -m ingestion.documents --db ${quote(data.store_path)} --stage-root ${quote(data.runner.stage_root)}`;
+    return `python -m ingestion.jobs --db ${quote(data.store_path)}`;
+  }
   function start(document){
     const data=JSON.parse(document.getElementById('job-data').textContent),byId=id=>document.getElementById(id);
     const make=(tag,text,className)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(className)n.className=className;return n;};
@@ -68,11 +73,11 @@
       byId('job-coverage').textContent=`${job.units.length} selected of ${job.source_units} source units · Source authority unverified`;
       const details=byId('job-details');details.replaceChildren();details.append(make('p',`Job ${job.job_id}`),make('p',`Original fingerprint: ${job.document_id}`));
       if(job.error)details.append(make('p',job.error));
-      const prefix=`python -m ingestion.jobs --db '${data.store_path.replaceAll("'","''")}'`;
+      const prefix=runnerPrefix(data);
       details.append(make('p','Resume processing with the same original and extraction configuration. Completed checkpoints are reused. These PowerShell commands act on the live store; this page stays a snapshot.'));
       if(job.state==='cancelled')details.append(make('code',`${prefix} resume ${job.job_id}`));
       details.append(make('code',`${prefix} run ${job.job_id}${job.state==='completed_with_errors'?' --retry-failed':''}`));
-      if(job.state==='source_required')details.append(make('p','Use run --source-path with the exact original at its new location; the fingerprint must match.'));
+      if(job.state==='source_required')details.append(make('p',data.runner?.kind==='bounded_documents'?'Create again from the exact original to restage matching bytes; completed checkpoints remain saved.':'Use run --source-path with the exact original at its new location; the fingerprint must match.'));
       details.append(make('p','Source review overlays preserve this checkpoint. A reviewed source pack remains separate from textbook authority and answer approval.'));showUnit();
       details.append(make('h3','Processing history'));
       const timeline=make('ol',undefined,'job-timeline');
@@ -88,5 +93,5 @@
     byId('export-draft-pack').onclick=()=>exportPack('draft');byId('export-reviewed-pack').onclick=()=>exportPack('reviewed');
     render();
   }
-  return Object.freeze({summary,assetUrl,resultFor,start});
+  return Object.freeze({summary,assetUrl,resultFor,runnerPrefix,start});
 });

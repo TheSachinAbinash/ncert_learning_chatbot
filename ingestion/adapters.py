@@ -2,6 +2,7 @@
 
 import hashlib
 import io
+import os
 import tempfile
 import warnings
 from importlib.metadata import version
@@ -61,7 +62,7 @@ def unit(number, kind, width, height):
 def ocr_image(image, config):
     if config["ocr"] == "disabled":
         return {"status": "not_requested", "text": None, "eligible_for_answer_index": False}
-    temporary_root = Path("tmp/ingestion-jobs/ocr").resolve()
+    temporary_root = Path(os.environ.get("NCERT_WORKER_TEMP", "tmp/ingestion-jobs/ocr")).resolve()
     temporary_root.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=temporary_root) as directory:
         workspace = Path(directory).resolve()
@@ -130,7 +131,7 @@ class ImageAdapter:
 
 
 class PdfAdapter:
-    def __init__(self, data, config):
+    def __init__(self, data, config, *, max_pages=MAX_PAGES):
         import pdfplumber
         import pypdfium2 as pdfium
         from pypdf import PdfReader
@@ -139,8 +140,8 @@ class PdfAdapter:
         if self.reference.is_encrypted:
             raise InspectionError("Encrypted PDF is not supported.")
         self.count = len(self.reference.pages)
-        if not 1 <= self.count <= MAX_PAGES:
-            raise InspectionError("PDF exceeds the 80-page job limit or is empty.")
+        if not 1 <= self.count <= max_pages:
+            raise InspectionError(f"PDF exceeds the {max_pages}-page limit or is empty.")
         self.native = pdfplumber.open(io.BytesIO(data))
         try:
             self.rendered = pdfium.PdfDocument(data)
@@ -241,19 +242,19 @@ def runtime_signature(config):
             "code_sha256": {name: hashlib.sha256(path.read_bytes()).hexdigest() for name,path in paths.items()}, "config": config}
 
 
-def open_adapter(kind, data, config):
-    if len(data) > MAX_SOURCE_BYTES:
-        raise InspectionError("Source exceeds 16 MiB.")
+def open_adapter(kind, data, config, *, max_pages=MAX_PAGES, max_source_bytes=MAX_SOURCE_BYTES):
+    if len(data) > max_source_bytes:
+        raise InspectionError(f"Source exceeds {max_source_bytes // (1024 * 1024)} MiB.")
     try:
         if kind == "image":
             return ImageAdapter(data, config)
         if kind == "pdf":
             if not data.startswith(b"%PDF-"):
                 raise InspectionError("Input does not have a PDF signature.")
-            return PdfAdapter(data, config)
+            return PdfAdapter(data, config, max_pages=max_pages)
         if kind == "pptx":
             from .pptx import PptxAdapter
-            return PptxAdapter(data, config)
+            return PptxAdapter(data, config, max_pages=max_pages)
         raise InspectionError("Unknown adapter.")
     except InspectionError:
         raise

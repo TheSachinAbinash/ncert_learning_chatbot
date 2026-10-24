@@ -46,7 +46,7 @@ def convert(command,timeout=90):
     return stdout.decode("utf-8",errors="replace")[:2000]
 
 
-def render_job(store,job,output,executable=None,*,region_requests=None):
+def render_job(store,job,output,executable=None,*,region_requests=None,max_pages=80,max_source_bytes=16*MIB):
     executable=Path(executable) if executable else libreoffice_path()
     if executable is None or not executable.is_file():raise InspectionError("LibreOffice is unavailable; no slide render was fabricated.")
     with store.connection() as connection:row=store.row(connection,job)
@@ -54,9 +54,9 @@ def render_job(store,job,output,executable=None,*,region_requests=None):
     output=Path(output).resolve()
     if output.exists():raise InspectionError("Rendering output already exists; choose a new folder.")
     with exclusive(store.locks/(job+".lock")):
-        data=read_source(row["path"])
+        data=read_source(row["path"],max_bytes=max_source_bytes)
         if digest(data)!=row["fingerprint"]:raise InspectionError("PPTX source fingerprint changed before rendering.")
-        adapter=PptxAdapter(data,{"ocr":"disabled","language":"en-US"})
+        adapter=PptxAdapter(data,{"ocr":"disabled","language":"en-US"},max_pages=max_pages)
         try:
             expected_aspect=adapter.width/adapter.height
             source_size_emu=[adapter.width,adapter.height]
@@ -84,7 +84,7 @@ def render_job(store,job,output,executable=None,*,region_requests=None):
                 or type(request['unit_number']) is not int or request['unit_number'] not in selected):
                 raise InspectionError('Invalid or duplicate original slide region.')
             bounds(request['bbox']);region_ids.add(request['id'])
-        temp_root=Path("tmp/ingestion-render").resolve();temp_root.mkdir(parents=True,exist_ok=True)
+        temp_root=Path(os.environ.get("NCERT_WORKER_TEMP","tmp/ingestion-render")).resolve();temp_root.mkdir(parents=True,exist_ok=True)
         with tempfile.TemporaryDirectory(dir=temp_root) as directory:
             working=Path(directory).resolve()
             if not working.is_relative_to(temp_root):raise InspectionError("Renderer temporary directory escaped its root.")
@@ -102,7 +102,7 @@ def render_job(store,job,output,executable=None,*,region_requests=None):
                 "--outdir",str(working),str(source)]
             convert(command)
             pdf=working/"source.pdf"
-            if not pdf.is_file() or pdf.stat().st_size>16*MIB:raise InspectionError("Slide conversion produced no PDF or exceeded 16 MiB.")
+            if not pdf.is_file() or pdf.stat().st_size>max_source_bytes:raise InspectionError(f"Slide conversion produced no PDF or exceeded {max_source_bytes // MIB} MiB.")
             rendered=pdfium.PdfDocument(str(pdf))
             pages=[];images={};regions=[]
             try:
@@ -123,7 +123,7 @@ def render_job(store,job,output,executable=None,*,region_requests=None):
             finally:rendered.close()
             if requests:
                 from .adapters import PdfAdapter
-                converted=pdf.read_bytes();adapter=PdfAdapter(converted,{'ocr':'disabled','language':'en-US'})
+                converted=pdf.read_bytes();adapter=PdfAdapter(converted,{'ocr':'disabled','language':'en-US'},max_pages=max_pages)
                 try:
                     for request in requests:
                         png,preparation=adapter.vision_region(request['unit_number'],request['bbox'])

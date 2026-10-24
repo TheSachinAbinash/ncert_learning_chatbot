@@ -35,11 +35,11 @@ def no_approval(value):
         for child in value:no_approval(child)
 
 
-def read_source(path):
+def read_source(path, *, max_bytes=MAX_SOURCE_BYTES):
     with Path(path).open("rb") as stream:
-        data = stream.read(MAX_SOURCE_BYTES + 1)
-    if not data or len(data) > MAX_SOURCE_BYTES:
-        raise InspectionError("Source is empty or exceeds 16 MiB.")
+        data = stream.read(max_bytes + 1)
+    if not data or len(data) > max_bytes:
+        raise InspectionError(f"Source is empty or exceeds {max_bytes // MIB} MiB.")
     return data
 
 

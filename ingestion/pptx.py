@@ -104,7 +104,7 @@ def paragraphs(element):
 
 
 class PptxAdapter:
-    def __init__(self, data, config):
+    def __init__(self, data, config, *, max_pages=80):
         self.package = Package(data)
         self.config = config
         try:
@@ -133,7 +133,7 @@ class PptxAdapter:
                 require(not relation["external"] and relation["type"] == SLIDE_REL, "Slide relationship must be internal.")
                 self.slides.append(relation["target"])
             self.count = len(self.slides)
-            require(1 <= self.count <= 80, "PPTX must contain between 1 and 80 slides.")
+            require(1 <= self.count <= max_pages, f"PPTX must contain between 1 and {max_pages} slides.")
         except Exception:
             self.close()
             raise

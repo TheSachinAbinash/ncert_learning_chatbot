@@ -16,3 +16,9 @@ test('missing unit results never substitute another saved page',()=>{
   assert.equal(view.resultFor(job,1),null);assert.equal(view.resultFor(job,2).text,'Second source unit');
   assert.throws(()=>view.resultFor({results:[{unit_number:1},{unit_number:1}]},1));
 });
+
+test('bounded document review batches show the correct runner and staging volume',()=>{
+  assert.equal(view.runnerPrefix({store_path:'E:/audit.sqlite3',runner:{kind:'bounded_documents',stage_root:"E:/student's sources"}}),
+    "python -m ingestion.documents --db 'E:/audit.sqlite3' --stage-root 'E:/student''s sources'");
+  assert.equal(view.runnerPrefix({store_path:'old.sqlite3'}),"python -m ingestion.jobs --db 'old.sqlite3'");
+});
