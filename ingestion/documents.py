@@ -28,6 +28,7 @@ MAX_RETAINED_BYTES = 256 * MIB
 MAX_DATABASE_BYTES = 1024 * MIB
 RESERVE_BYTES = 64 * MIB
 MAX_EXPORT_BYTES = 8 * MIB
+MAX_WINDOWS_PPTX_STAGE_CHARS = 50  # Conservative converter profile/cache path headroom.
 
 
 def file_hash(path, limit=MAX_SOURCE_BYTES):
@@ -484,6 +485,9 @@ class DocumentStore:
             with self.connection() as db: row = self.row(db,job)
             if row['request'] in {'pause','cancel'} or row['state']=='cancelled':
                 raise InspectionError('Resume this job before rendering regions.')
+            if row['format']=='pptx' and os.name=='nt' and len(str(self.root))>MAX_WINDOWS_PPTX_STAGE_CHARS:
+                raise InspectionError('Windows PPTX rendering requires a short staging root (at most 50 characters). '
+                    'Use a new store at E:/NCERTLearningCompanion/ingestion/staging; existing audit/checkpoints remain intact.')
             if encoded(extraction_signature(json.loads(row['signature'])['config'])) != row['signature']:
                 raise InspectionError('Extraction runtime changed; create a new job for regions.')
             staged = self.sources/row['staged_name']

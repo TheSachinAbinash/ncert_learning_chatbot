@@ -320,6 +320,11 @@ class DocumentTests(unittest.TestCase):
         snapshot,_ = self.store.snapshot(slides,units=[1,2]); bundle = build_bundle([snapshot])
         self.assertEqual([u['source_visibility'] for u in bundle['units']],['visible','hidden'])
         self.assertTrue(all(not u['eligible_for_answer_index'] for u in bundle['units']))
+        if os.name=='nt':
+            with patch('ingestion.documents.MAX_WINDOWS_PPTX_STAGE_CHARS',1), patch.object(self.store,'worker',side_effect=AssertionError('Invalid path launched converter')):
+                with self.assertRaisesRegex(InspectionError,'short staging root'):
+                    self.store.regions(slides,[{'id':'b'*64,'unit_number':1,'bbox':[0,0,1,1]}])
+            self.assertEqual(self.store.status(slides)['state'],'awaiting_review')
         crop = self.store.regions(image,[{'id':'a'*64,'unit_number':1,'bbox':[.1,.1,.8,.8]}])[0]
         self.assertEqual(crop['preparation']['source_geometry']['original_size'],[640,360])
 

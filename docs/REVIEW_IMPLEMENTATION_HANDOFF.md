@@ -1,6 +1,6 @@
 # Implementation handoff from the 23 October 2026 review
 
-Status, updated after the owner authorized implementation: **R1–R3 backend work implemented and locally validated; R4–R5 pending; R6 preflight started, physical-device testing pending**. See [the progress record](REVIEW_IMPLEMENTATION_PROGRESS.md), [canonical content contracts/evidence](CANONICAL_CONTENT.md), [R2 evidence and limits](INGESTION_REGION_INPUTS.md), and [version-2 migration rules](REVIEW_CONTRACT_V2.md). The requirements below remain the current execution supplement to [the implementation plan](IMPLEMENTATION_PLAN.md). They supersede the suggestion to proceed directly from phase eight to another model benchmark. Synthetic/reprojection results do not establish corpus accuracy or device feasibility.
+Status, updated after the owner authorized implementation: **R1–R4 backend work implemented and locally validated; R5 pending; R6 preflight started, physical-device testing pending**. See [the progress record](REVIEW_IMPLEMENTATION_PROGRESS.md), [canonical content contracts/evidence](CANONICAL_CONTENT.md), [R2 evidence and limits](INGESTION_REGION_INPUTS.md), and [version-2 migration rules](REVIEW_CONTRACT_V2.md). The requirements below remain the current execution supplement to [the implementation plan](IMPLEMENTATION_PLAN.md). They supersede the suggestion to proceed directly from phase eight to another model benchmark. Synthetic/reprojection results do not establish corpus accuracy or device feasibility.
 
 ## Scope and constraints
 
@@ -59,7 +59,7 @@ Regression cases: terms far apart, repeated common terms, a better later match c
 
 ## R2 — Source-resolution region inputs
 
-Implemented; preserve these requirements as regression obligations. The [R2 report](INGESTION_REGION_INPUTS.md) records transforms, bounds, retry behavior, the fixed old/new Qwen/Gemma diagnostic, and the remaining R4/R5/R6 limits. The subsequent R3 implementation is recorded below; R4 is now next.
+Implemented; preserve these requirements as regression obligations. The [R2 report](INGESTION_REGION_INPUTS.md) records transforms, bounds, retry behavior, the fixed old/new Qwen/Gemma diagnostic, and the remaining R4/R5/R6 limits. The subsequent R3 implementation is recorded below; R4 is implemented below; R5 is next.
 
 For images, apply the established orientation/alpha transform, crop original pixels, then resize only that region to the chosen input budget. For PDFs, render the chosen source rectangle directly at the selected resolution, or use an equivalent bounded method that preserves its detail. Do not render an enormous full page just to retain one small equation. Keep review thumbnails separate from model/evaluation inputs.
 
@@ -71,7 +71,7 @@ Compare the old preparation route and the new route on fixed regions with the sa
 
 ## R3 — Canonical content through review and lookup
 
-Implemented as backend/CLI/shared validation contracts; preserve the requirements below as regression obligations. [The canonical guide](CANONICAL_CONTENT.md) records the wrapper/source-pack/library/lookup versions, original PDF/image/PPTX evidence, review/coverage/identity rules, and UI integration requirements. Existing version-2 readers remain supported; canonical editing and visual acceptance remain in the UI workstream. R4 is next, using logical source/block identities without resetting physical page numbers or silently reusing stale extraction/review fingerprints.
+Implemented as backend/CLI/shared validation contracts; preserve the requirements below as regression obligations. [The canonical guide](CANONICAL_CONTENT.md) records the wrapper/source-pack/library/lookup versions, original PDF/image/PPTX evidence, review/coverage/identity rules, and UI integration requirements. Existing version-2 readers remain supported; canonical editing and visual acceptance remain in the UI workstream. R4 now uses logical source/block identities without resetting physical page numbers or silently reusing stale extraction/review fingerprints.
 
 Connect the earlier `structures.py` annotation workflow and durable-job review through explicit adapters into one versioned representation. Preserve source identity, geometry, extraction method, and review state for headings, paragraphs, lists, equations, tables, captions, figures, exercises, and worked examples. Represent unresolved structures explicitly; do not guess relationships to satisfy the schema.
 
@@ -84,6 +84,8 @@ Connect the earlier `structures.py` annotation workflow and durable-job review t
 Exit checks: reviewed corrections survive pack compilation; lookup can retrieve a coherent table row with its headers; exact citations resolve to source spans; a vector figure and caption are accessible together; source edits invalidate the affected decisions; unchanged rebuilds do not duplicate blocks. Use shared fixtures for Python/JS/native contracts. No automatic authority promotion is introduced.
 
 ## R4 — Full documents with bounded processing
+
+Implemented as a separate bounded document runner and store; preserve these requirements as regression obligations. [The R4 guide](BOUNDED_DOCUMENTS.md) records staging, process/memory/deadline enforcement, atomic checkpoints, coverage, content-addressed audit storage, bounded review/crop exports, migration and measured configuration limits. The legacy job store remains a historical reproduction path. Source/review/pack/library versions remain unchanged. The new builder coverage report is version 1. Local full-suite validation is 188 Python/66 Node tests, with authored full-document and actual supervised PPTX evidence; no real-chapter or device acceptance is implied. R5 is next, alongside unresolved R6 toolchain/physical-phone work.
 
 Replace the current whole-document/page-count experiment ceiling with a deliberately bounded processing design. Preserve the original document hash and physical page numbers across page batches; logical batching must not invent separate books or reset page numbering. Support selecting pages from documents longer than 80 pages. Keep an explicit resource ceiling with actionable errors; unlimited input is not required.
 
