@@ -38,3 +38,5 @@ Start with the current implementation and handoff records. Dated experiment repo
 Private originals, generated workspaces, databases, model weights, and temporary processing files remain outside Git. Historical local artifacts referenced by these reports are not included in a clone. Use the original synthetic demos and tests in the repository to reproduce the public development workflows.
 
 - [Bounded full-document ingestion and recovery (R4)](BOUNDED_DOCUMENTS.md)
+
+- [Frozen chapter fidelity and coverage diagnostics (R5 preparation)](CHAPTER_FIDELITY.md)

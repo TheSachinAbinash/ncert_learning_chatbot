@@ -34,3 +34,6 @@ New workspaces can contain a top-level `runner: {kind: "bounded_documents", stag
 New source crops can be generated with the supervised document `regions` command; block/review revision rules remain R3's. Existing source/review/pack/library/lookup versions are unchanged. Raw stages stay in the builder store rather than repeated `stage_audit` arrays in review exports. Source/text/structure checks and explicit hidden inclusion remain required. These are functional backend integration changes, with no premium redesign or browser/device visual acceptance. See [the runner guide](BOUNDED_DOCUMENTS.md).
 
 R4 integration checks: 188 Python/66 Node tests. The new Windows PPTX crop route rejects staging roots longer than 50 characters before converter launch; use a short E: root. Premium design and visual/interaction/device acceptance remain open.
+
+
+R5 preparation (15 November): `ingestion.fidelity` introduces builder-only frozen-manifest, run and report version 1, plus R4 chapter-coverage assessment. Source/review/pack/library/lookup and browser contracts remain unchanged. These diagnostics do not belong in the student answer flow and cannot grant curriculum/answer approval. No premium UI changes occurred. See [CHAPTER_FIDELITY.md](CHAPTER_FIDELITY.md).

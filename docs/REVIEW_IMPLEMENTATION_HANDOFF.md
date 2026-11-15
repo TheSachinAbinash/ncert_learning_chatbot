@@ -1,6 +1,6 @@
 # Implementation handoff from the 23 October 2026 review
 
-Status, updated after the owner authorized implementation: **R1–R4 backend work implemented and locally validated; R5 pending; R6 preflight started, physical-device testing pending**. See [the progress record](REVIEW_IMPLEMENTATION_PROGRESS.md), [canonical content contracts/evidence](CANONICAL_CONTENT.md), [R2 evidence and limits](INGESTION_REGION_INPUTS.md), and [version-2 migration rules](REVIEW_CONTRACT_V2.md). The requirements below remain the current execution supplement to [the implementation plan](IMPLEMENTATION_PLAN.md). They supersede the suggestion to proceed directly from phase eight to another model benchmark. Synthetic/reprojection results do not establish corpus accuracy or device feasibility.
+Status, updated after the owner authorized implementation: **R1–R4 backend work implemented and locally validated; R5 preparation tooling implemented, real chapters/references pending; R6 preflight started, physical-device testing pending**. See [the progress record](REVIEW_IMPLEMENTATION_PROGRESS.md), [canonical content contracts/evidence](CANONICAL_CONTENT.md), [R2 evidence and limits](INGESTION_REGION_INPUTS.md), and [version-2 migration rules](REVIEW_CONTRACT_V2.md). The requirements below remain the current execution supplement to [the implementation plan](IMPLEMENTATION_PLAN.md). They supersede the suggestion to proceed directly from phase eight to another model benchmark. Synthetic/reprojection results do not establish corpus accuracy or device feasibility.
 
 ## Scope and constraints
 
@@ -98,6 +98,8 @@ Deduplicate immutable assets and avoid retaining repeated large raw results in e
 Exit checks: a >80-page original fixture permits selected-page processing and multiple batches under one source identity; interrupted work preserves completed hashes; retries do not duplicate content; a full-document run records every page outcome; disk-full/timeout/cancel tests preserve readable prior checkpoints; peak RAM/disk and cleanup behavior are reported. Re-estimate budgets from representative real material before choosing production values.
 
 ## R5 — Complete chapter slices and independent fidelity evidence
+
+Preparation tooling is implemented in `ingestion.fidelity`; see [the guide](CHAPTER_FIDELITY.md) and latest progress record. It does not close this phase. The owner added chapter PDFs/front matter on 15 November and identified Samsung S23 Ultra for R6. Continue source registration and chapter runs; independent review and measured comparisons remain required.
 
 Choose one representative chapter from each confirmed Class 12 subject, collectively covering equations, a difficult table, multi-page context, and diagrams. Confirm actual class/edition/chapter/source authority from evidence; do not relabel the existing Class 11 or supplementary samples as Class 12 textbooks. Start with the authorized inventory. If a required chapter or a real image/PPTX failure sample is absent, record the gap and request that specific input through the approved scope while continuing independent fixtures/work.
 
