@@ -37,3 +37,6 @@ R4 integration checks: 188 Python/66 Node tests. The new Windows PPTX crop route
 
 
 R5 preparation (15 November): `ingestion.fidelity` introduces builder-only frozen-manifest, run and report version 1, plus R4 chapter-coverage assessment. Source/review/pack/library/lookup and browser contracts remain unchanged. These diagnostics do not belong in the student answer flow and cannot grant curriculum/answer approval. No premium UI changes occurred. See [CHAPTER_FIDELITY.md](CHAPTER_FIDELITY.md).
+
+
+R5b source preparation (15 November): 65 real chapter pages now have 17 unapproved review workspaces on E:, using the existing editor unchanged. [The source report/review queue](CHAPTER_SLICE_REVIEW.md) identifies the actual data and review workflow. Native equation errors and missing canonical table/figure review remain visible; source-ready controls must not imply canonical fidelity. The owner will independently review references, but no such review is completed yet. No browser, premium UI or phone acceptance is claimed.

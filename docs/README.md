@@ -40,3 +40,5 @@ Private originals, generated workspaces, databases, model weights, and temporary
 - [Bounded full-document ingestion and recovery (R4)](BOUNDED_DOCUMENTS.md)
 
 - [Frozen chapter fidelity and coverage diagnostics (R5 preparation)](CHAPTER_FIDELITY.md)
+
+- [Three complete chapter slices and owner review queue (R5b)](CHAPTER_SLICE_REVIEW.md)

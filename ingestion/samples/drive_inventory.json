@@ -7,12 +7,204 @@
     "recursive_access_policy": "Only this root and verified descendant folders; do not follow shortcuts outside this subtree.",
     "remote_write_policy": "Read only"
   },
-  "original_files_downloaded": 4,
+  "original_files_downloaded": 10,
   "subjects": [
     {
       "name": "Biology",
       "id": "14RCCkWi9qKlYOKa5pU2H_N5jORak6RGl",
       "files": [
+        {
+          "id": "1h9e9zBA7sUxjEM5lbMPG0bo9vtXWNmfg",
+          "name": "lebo113.pdf",
+          "url": "https://drive.google.com/file/d/1h9e9zBA7sUxjEM5lbMPG0bo9vtXWNmfg/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 2344750,
+          "parent_ids": [
+            "14RCCkWi9qKlYOKa5pU2H_N5jORak6RGl"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "162gXL7HpTmLm9MQJ54p6OUHOXmHE82x-",
+          "name": "lebo112.pdf",
+          "url": "https://drive.google.com/file/d/162gXL7HpTmLm9MQJ54p6OUHOXmHE82x-/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 2415025,
+          "parent_ids": [
+            "14RCCkWi9qKlYOKa5pU2H_N5jORak6RGl"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": true,
+          "inspection_status": "r5_complete_chapter_native_draft_review_prepared",
+          "sha256": "6d73b01f7ad5492d08a67b695ae8c05230631f20b1b40c791ab7435b39d0e59e",
+          "original_retained_locally": true,
+          "class_level": 12,
+          "chapter_title": "Ecosystem",
+          "physical_pages": 11,
+          "edition_observed": "Revised 2022; reprint 2026-27",
+          "identity_evidence": "Own chapter heading/reprint plus visually inspected companion front matter pages 1/2; independent review pending.",
+          "independent_review_status": "pending_owner_review"
+        },
+        {
+          "id": "1HEu8yv7NOor9IbWdNO7ET7UeYZ9tntdJ",
+          "name": "lebo111.pdf",
+          "url": "https://drive.google.com/file/d/1HEu8yv7NOor9IbWdNO7ET7UeYZ9tntdJ/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 1555427,
+          "parent_ids": [
+            "14RCCkWi9qKlYOKa5pU2H_N5jORak6RGl"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "1Tty9-Rd-6yMcXnZx2UzkmnkO6Xy-vYne",
+          "name": "lebo110.pdf",
+          "url": "https://drive.google.com/file/d/1Tty9-Rd-6yMcXnZx2UzkmnkO6Xy-vYne/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 1493323,
+          "parent_ids": [
+            "14RCCkWi9qKlYOKa5pU2H_N5jORak6RGl"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "1yN-JcONy6liCW6KFmHJxVYczvUijMJbD",
+          "name": "lebo109.pdf",
+          "url": "https://drive.google.com/file/d/1yN-JcONy6liCW6KFmHJxVYczvUijMJbD/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 3136998,
+          "parent_ids": [
+            "14RCCkWi9qKlYOKa5pU2H_N5jORak6RGl"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "1UKdVPyNWc8VgxRZxZ4hAiChKyVLwWGT2",
+          "name": "lebo108.pdf",
+          "url": "https://drive.google.com/file/d/1UKdVPyNWc8VgxRZxZ4hAiChKyVLwWGT2/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 12940104,
+          "parent_ids": [
+            "14RCCkWi9qKlYOKa5pU2H_N5jORak6RGl"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "1e_RvAQ25wNDmrbT0xgGIYL1OxJKyz36M",
+          "name": "lebo107.pdf",
+          "url": "https://drive.google.com/file/d/1e_RvAQ25wNDmrbT0xgGIYL1OxJKyz36M/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 4502597,
+          "parent_ids": [
+            "14RCCkWi9qKlYOKa5pU2H_N5jORak6RGl"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "1TpSq8XguTNAS4Vzp9_pFTIJnOnj1GD1-",
+          "name": "lebo106.pdf",
+          "url": "https://drive.google.com/file/d/1TpSq8XguTNAS4Vzp9_pFTIJnOnj1GD1-/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 12722180,
+          "parent_ids": [
+            "14RCCkWi9qKlYOKa5pU2H_N5jORak6RGl"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "1aIrRBFeDH0mrBkCn22YvX9gXJ3o6TV3j",
+          "name": "lebo105.pdf",
+          "url": "https://drive.google.com/file/d/1aIrRBFeDH0mrBkCn22YvX9gXJ3o6TV3j/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 4133881,
+          "parent_ids": [
+            "14RCCkWi9qKlYOKa5pU2H_N5jORak6RGl"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "1g1W2uik6B-oFfdu2T8Q2qaG0heCmPGTj",
+          "name": "lebo104.pdf",
+          "url": "https://drive.google.com/file/d/1g1W2uik6B-oFfdu2T8Q2qaG0heCmPGTj/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 19209703,
+          "parent_ids": [
+            "14RCCkWi9qKlYOKa5pU2H_N5jORak6RGl"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "1SSjzGkpGbgcVHPTaMKjebRBvicwHBqEn",
+          "name": "lebo103.pdf",
+          "url": "https://drive.google.com/file/d/1SSjzGkpGbgcVHPTaMKjebRBvicwHBqEn/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 1257758,
+          "parent_ids": [
+            "14RCCkWi9qKlYOKa5pU2H_N5jORak6RGl"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "18GNA5u_l4Psc3hpgKHIURQRF-2QOO9u6",
+          "name": "lebo102.pdf",
+          "url": "https://drive.google.com/file/d/18GNA5u_l4Psc3hpgKHIURQRF-2QOO9u6/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 64451743,
+          "parent_ids": [
+            "14RCCkWi9qKlYOKa5pU2H_N5jORak6RGl"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "18kwo4k1cZraQ2siFWBNIgRj16YvgJDwY",
+          "name": "lebo101.pdf",
+          "url": "https://drive.google.com/file/d/18kwo4k1cZraQ2siFWBNIgRj16YvgJDwY/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 36802891,
+          "parent_ids": [
+            "14RCCkWi9qKlYOKa5pU2H_N5jORak6RGl"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "1wq_RMval_EzgBYbXYSAXYkzwx_W9Dtf_",
+          "name": "lebo1ps.pdf",
+          "url": "https://drive.google.com/file/d/1wq_RMval_EzgBYbXYSAXYkzwx_W9Dtf_/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 573875,
+          "parent_ids": [
+            "14RCCkWi9qKlYOKa5pU2H_N5jORak6RGl"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": true,
+          "inspection_status": "r5_identity_front_matter_visually_inspected_independent_review_pending",
+          "sha256": "22804a9f4df81466593bf0fec0ff9f521b12a55887e32fb46340e528728ac771",
+          "original_retained_locally": true
+        },
         {
           "id": "19KjIS50riDCPdjgjRBifsFb9T0-BIv-Y",
           "name": "Supplementary Material Biology  2019 Revised.pdf",
@@ -52,6 +244,211 @@
       "id": "1yp1aeM7sh5AXG-LJ0E-VCAoIQCnq692U",
       "files": [
         {
+          "id": "1lVTxUgHm59A-wm4_daGTkbhfX1RYzeO0",
+          "name": "lech205.pdf",
+          "url": "https://drive.google.com/file/d/1lVTxUgHm59A-wm4_daGTkbhfX1RYzeO0/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 3124512,
+          "parent_ids": [
+            "1yp1aeM7sh5AXG-LJ0E-VCAoIQCnq692U"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "1Mxmii6MVaEJZQhC6ivegJUrPX45tMARJ",
+          "name": "lech204.pdf",
+          "url": "https://drive.google.com/file/d/1Mxmii6MVaEJZQhC6ivegJUrPX45tMARJ/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 2920268,
+          "parent_ids": [
+            "1yp1aeM7sh5AXG-LJ0E-VCAoIQCnq692U"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "1pBSlhJ4vAS3kVnAj5AJ28HJPxjicdjyr",
+          "name": "lech203.pdf",
+          "url": "https://drive.google.com/file/d/1pBSlhJ4vAS3kVnAj5AJ28HJPxjicdjyr/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 4386923,
+          "parent_ids": [
+            "1yp1aeM7sh5AXG-LJ0E-VCAoIQCnq692U"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "1U86p0dWHceSqxQn-f8tfx_qDSOb1oRjJ",
+          "name": "lech202.pdf",
+          "url": "https://drive.google.com/file/d/1U86p0dWHceSqxQn-f8tfx_qDSOb1oRjJ/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 4595173,
+          "parent_ids": [
+            "1yp1aeM7sh5AXG-LJ0E-VCAoIQCnq692U"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "1XnaPWLN_2LUH-bKPUASuKOZYuVBI5O5F",
+          "name": "lech201.pdf",
+          "url": "https://drive.google.com/file/d/1XnaPWLN_2LUH-bKPUASuKOZYuVBI5O5F/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 4346904,
+          "parent_ids": [
+            "1yp1aeM7sh5AXG-LJ0E-VCAoIQCnq692U"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "17Qfx3cUMDeo8x3A3_lvFxtX67WgUIrSa",
+          "name": "lech2ps.pdf",
+          "url": "https://drive.google.com/file/d/17Qfx3cUMDeo8x3A3_lvFxtX67WgUIrSa/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 2388903,
+          "parent_ids": [
+            "1yp1aeM7sh5AXG-LJ0E-VCAoIQCnq692U"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "19E6henVwpRXB4f89rL_efyVJAx5myV8g",
+          "name": "lech2an.pdf",
+          "url": "https://drive.google.com/file/d/19E6henVwpRXB4f89rL_efyVJAx5myV8g/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 1132192,
+          "parent_ids": [
+            "1yp1aeM7sh5AXG-LJ0E-VCAoIQCnq692U"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "1DQqeR1sSRsZe8dYvzGZ3_VBm0_Sze3Py",
+          "name": "lech105.pdf",
+          "url": "https://drive.google.com/file/d/1DQqeR1sSRsZe8dYvzGZ3_VBm0_Sze3Py/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 3698309,
+          "parent_ids": [
+            "1yp1aeM7sh5AXG-LJ0E-VCAoIQCnq692U"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "1PE3bRAnnD-3CiTXL2Yarw3MFwQYUplYD",
+          "name": "lech104.pdf",
+          "url": "https://drive.google.com/file/d/1PE3bRAnnD-3CiTXL2Yarw3MFwQYUplYD/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 4187695,
+          "parent_ids": [
+            "1yp1aeM7sh5AXG-LJ0E-VCAoIQCnq692U"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "1zhEOqmFMhHbmAC7OAsVVHu0S9N0uiWLl",
+          "name": "lech103.pdf",
+          "url": "https://drive.google.com/file/d/1zhEOqmFMhHbmAC7OAsVVHu0S9N0uiWLl/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 3984702,
+          "parent_ids": [
+            "1yp1aeM7sh5AXG-LJ0E-VCAoIQCnq692U"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": true,
+          "inspection_status": "r5_complete_chapter_native_draft_review_prepared",
+          "sha256": "7c822864c114aa805cc63b1e44a028d16d0d4704afc3ad304d4dc4054945f320",
+          "original_retained_locally": true,
+          "class_level": 12,
+          "chapter_title": "Chemical Kinetics",
+          "physical_pages": 28,
+          "edition_observed": "Revised 2022; reprint 2026-27",
+          "identity_evidence": "Own chapter heading/reprint plus visually inspected companion front matter pages 1/2; independent review pending.",
+          "independent_review_status": "pending_owner_review"
+        },
+        {
+          "id": "19B31nb0W6_2ccDATG6O-V8YH8uRVo4y7",
+          "name": "lech102.pdf",
+          "url": "https://drive.google.com/file/d/19B31nb0W6_2ccDATG6O-V8YH8uRVo4y7/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 4383876,
+          "parent_ids": [
+            "1yp1aeM7sh5AXG-LJ0E-VCAoIQCnq692U"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "1nux_P09tNRx5A1lhOWBA6CR5Dyh9AHo_",
+          "name": "lech101.pdf",
+          "url": "https://drive.google.com/file/d/1nux_P09tNRx5A1lhOWBA6CR5Dyh9AHo_/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 3944788,
+          "parent_ids": [
+            "1yp1aeM7sh5AXG-LJ0E-VCAoIQCnq692U"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "1mea5Nb976QHzNEOWlDaX7C6Ammbl_gPO",
+          "name": "lech1ps.pdf",
+          "url": "https://drive.google.com/file/d/1mea5Nb976QHzNEOWlDaX7C6Ammbl_gPO/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 2854404,
+          "parent_ids": [
+            "1yp1aeM7sh5AXG-LJ0E-VCAoIQCnq692U"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": true,
+          "inspection_status": "r5_identity_front_matter_visually_inspected_independent_review_pending",
+          "sha256": "4ee7d6795559fc185f092a5f39431420d4f45aacddbe95dfa84d79056750b3d5",
+          "original_retained_locally": true
+        },
+        {
+          "id": "1Wiu_379_x-kSbGKB-JzzqYqDk4U2dFqy",
+          "name": "lech1an.pdf",
+          "url": "https://drive.google.com/file/d/1Wiu_379_x-kSbGKB-JzzqYqDk4U2dFqy/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 949452,
+          "parent_ids": [
+            "1yp1aeM7sh5AXG-LJ0E-VCAoIQCnq692U"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "1jVreNKzoxjMCSMIC9r-5VHINOqLJt-PX",
+          "name": "lech1a1.pdf",
+          "url": "https://drive.google.com/file/d/1jVreNKzoxjMCSMIC9r-5VHINOqLJt-PX/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 1507101,
+          "parent_ids": [
+            "1yp1aeM7sh5AXG-LJ0E-VCAoIQCnq692U"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
           "id": "1-H8BGJ_Esy7PLSTNY07y0KxTrlOeWCiQ",
           "name": "Chemistry Guide.pdf",
           "url": "https://drive.google.com/file/d/1-H8BGJ_Esy7PLSTNY07y0KxTrlOeWCiQ/view?usp=drivesdk",
@@ -89,6 +486,250 @@
       "name": "Physics",
       "id": "1OA2f5k4uWr6cyAbyGfVkVi4PuMFt_FDX",
       "files": [
+        {
+          "id": "1tTKTrZ1k71Pmujj1eoK4HsVhowK006HX",
+          "name": "leph204.pdf",
+          "url": "https://drive.google.com/file/d/1tTKTrZ1k71Pmujj1eoK4HsVhowK006HX/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 2055114,
+          "parent_ids": [
+            "1OA2f5k4uWr6cyAbyGfVkVi4PuMFt_FDX"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "1Y-ksVTDWEyxHVBHVb0IS-Zq4xp2rfLAI",
+          "name": "leph203.pdf",
+          "url": "https://drive.google.com/file/d/1Y-ksVTDWEyxHVBHVb0IS-Zq4xp2rfLAI/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 1791818,
+          "parent_ids": [
+            "1OA2f5k4uWr6cyAbyGfVkVi4PuMFt_FDX"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "1B1Qhy2NQqVhJJfwfPqUh0lyDFy8-cG7_",
+          "name": "leph202.pdf",
+          "url": "https://drive.google.com/file/d/1B1Qhy2NQqVhJJfwfPqUh0lyDFy8-cG7_/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 2682100,
+          "parent_ids": [
+            "1OA2f5k4uWr6cyAbyGfVkVi4PuMFt_FDX"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "1sNpc_mNk6J7EI18kSs339ihQYSpfpYXO",
+          "name": "leph201.pdf",
+          "url": "https://drive.google.com/file/d/1sNpc_mNk6J7EI18kSs339ihQYSpfpYXO/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 3392485,
+          "parent_ids": [
+            "1OA2f5k4uWr6cyAbyGfVkVi4PuMFt_FDX"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "1nBmbjTp4-R5BtFMzZgZz0ito8KP0Gr-6",
+          "name": "leph2ps.pdf",
+          "url": "https://drive.google.com/file/d/1nBmbjTp4-R5BtFMzZgZz0ito8KP0Gr-6/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 1718367,
+          "parent_ids": [
+            "1OA2f5k4uWr6cyAbyGfVkVi4PuMFt_FDX"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "1SS0dGs9Srw4fC-xBb1__FRE7cnWcX2qm",
+          "name": "leph2an.pdf",
+          "url": "https://drive.google.com/file/d/1SS0dGs9Srw4fC-xBb1__FRE7cnWcX2qm/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 1661628,
+          "parent_ids": [
+            "1OA2f5k4uWr6cyAbyGfVkVi4PuMFt_FDX"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "1xmJxPc74avKJHE9Fyvo6uPyzlctze7OJ",
+          "name": "leph206.pdf",
+          "url": "https://drive.google.com/file/d/1xmJxPc74avKJHE9Fyvo6uPyzlctze7OJ/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 1883124,
+          "parent_ids": [
+            "1OA2f5k4uWr6cyAbyGfVkVi4PuMFt_FDX"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "1cuAF_T9SloxkHZeYNEoYnj93r5x_sWwx",
+          "name": "leph205.pdf",
+          "url": "https://drive.google.com/file/d/1cuAF_T9SloxkHZeYNEoYnj93r5x_sWwx/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 1830495,
+          "parent_ids": [
+            "1OA2f5k4uWr6cyAbyGfVkVi4PuMFt_FDX"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "1Cicb3JP16Zr6iM3CSb87c-B3iSOXturf",
+          "name": "leph103.pdf",
+          "url": "https://drive.google.com/file/d/1Cicb3JP16Zr6iM3CSb87c-B3iSOXturf/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 2164963,
+          "parent_ids": [
+            "1OA2f5k4uWr6cyAbyGfVkVi4PuMFt_FDX"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": true,
+          "inspection_status": "r5_complete_chapter_native_draft_review_prepared",
+          "sha256": "a00ff04c376523c1e368ee80ef8338b615afceade4f5b293d5bb5849bb3cd894",
+          "original_retained_locally": true,
+          "class_level": 12,
+          "chapter_title": "Current Electricity",
+          "physical_pages": 26,
+          "edition_observed": "Revised 2022; reprint 2026-27",
+          "identity_evidence": "Own chapter heading/reprint plus visually inspected companion front matter pages 1/2; independent review pending.",
+          "independent_review_status": "pending_owner_review"
+        },
+        {
+          "id": "1x-3H-wQCnLg_lf1nYGcRbVXxy4ZQ5jpO",
+          "name": "leph102.pdf",
+          "url": "https://drive.google.com/file/d/1x-3H-wQCnLg_lf1nYGcRbVXxy4ZQ5jpO/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 3877189,
+          "parent_ids": [
+            "1OA2f5k4uWr6cyAbyGfVkVi4PuMFt_FDX"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "1UCL6tZtho_kSKhh3e51WdN-qeVjcZ-MH",
+          "name": "leph101.pdf",
+          "url": "https://drive.google.com/file/d/1UCL6tZtho_kSKhh3e51WdN-qeVjcZ-MH/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 3950051,
+          "parent_ids": [
+            "1OA2f5k4uWr6cyAbyGfVkVi4PuMFt_FDX"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "1U0xNbNENmCIeCYXVsjbqxIG6jY4ri-1z",
+          "name": "leph1ps.pdf",
+          "url": "https://drive.google.com/file/d/1U0xNbNENmCIeCYXVsjbqxIG6jY4ri-1z/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 2611580,
+          "parent_ids": [
+            "1OA2f5k4uWr6cyAbyGfVkVi4PuMFt_FDX"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": true,
+          "inspection_status": "r5_identity_front_matter_visually_inspected_independent_review_pending",
+          "sha256": "66bceeb91660d27a8c280dd7087daa874ffe2745b2905ee517ac6cbc67d5273b",
+          "original_retained_locally": true
+        },
+        {
+          "id": "113j5R8SS7AWXmKZXewYwaiq_hKC4AfeD",
+          "name": "leph1an.pdf",
+          "url": "https://drive.google.com/file/d/113j5R8SS7AWXmKZXewYwaiq_hKC4AfeD/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 580793,
+          "parent_ids": [
+            "1OA2f5k4uWr6cyAbyGfVkVi4PuMFt_FDX"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "1f-T9OrNTLuJaBQE1jRMA0imTBkfvKANt",
+          "name": "leph108.pdf",
+          "url": "https://drive.google.com/file/d/1f-T9OrNTLuJaBQE1jRMA0imTBkfvKANt/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 1363968,
+          "parent_ids": [
+            "1OA2f5k4uWr6cyAbyGfVkVi4PuMFt_FDX"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "110FnbY1oXJBUbkX9cvmZ9xqQJDRkzzA-",
+          "name": "leph107.pdf",
+          "url": "https://drive.google.com/file/d/110FnbY1oXJBUbkX9cvmZ9xqQJDRkzzA-/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 2407491,
+          "parent_ids": [
+            "1OA2f5k4uWr6cyAbyGfVkVi4PuMFt_FDX"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "1rY4lGQoKa6AaP7AlGeDmODyKmKQA6nE0",
+          "name": "leph106.pdf",
+          "url": "https://drive.google.com/file/d/1rY4lGQoKa6AaP7AlGeDmODyKmKQA6nE0/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 2389063,
+          "parent_ids": [
+            "1OA2f5k4uWr6cyAbyGfVkVi4PuMFt_FDX"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "14jjcJOar78CigZ0wXSv4YYMwjF4nnYQH",
+          "name": "leph105.pdf",
+          "url": "https://drive.google.com/file/d/14jjcJOar78CigZ0wXSv4YYMwjF4nnYQH/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 1920361,
+          "parent_ids": [
+            "1OA2f5k4uWr6cyAbyGfVkVi4PuMFt_FDX"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
+        {
+          "id": "1zdW7rOCU1s-KG7bZl1LnTt0b2q8libRo",
+          "name": "leph104.pdf",
+          "url": "https://drive.google.com/file/d/1zdW7rOCU1s-KG7bZl1LnTt0b2q8libRo/view?usp=drivesdk",
+          "mime_type": "application/pdf",
+          "size_bytes": 3693096,
+          "parent_ids": [
+            "1OA2f5k4uWr6cyAbyGfVkVi4PuMFt_FDX"
+          ],
+          "source_authority": "unverified",
+          "original_downloaded": false,
+          "inspection_status": "metadata_only"
+        },
         {
           "id": "1pM7CF_3A8q3bD0QOwb1G8q8-MfW3X5Kj",
           "name": "Physics Practicals.pdf",
@@ -130,8 +771,8 @@
       ]
     }
   ],
-  "total_files": 6,
-  "total_source_bytes": 188520913,
+  "total_files": 53,
+  "total_source_bytes": 446440056,
   "format_coverage": {
     "pdf": true,
     "image": false,
@@ -139,17 +780,17 @@
     "pptx": false
   },
   "limitations": [
-    "Three source PDFs have sampled local OCR/native comparisons; no source is approved for textbook answers.",
-    "Connector readable text is a preliminary inspection aid, not a validated ingestion output.",
-    "Class and edition must be confirmed from document originals.",
-    "Inventory is a point-in-time listing; newly uploaded files require a scoped refresh."
+    "Three complete Class XII 2026-27 PDF chapters have native extraction/draft review preparation; all content, structures and reference proposals remain unapproved pending owner review.",
+    "Class, edition, publisher and chapter boundaries require evidence from originals; filename conventions alone are insufficient.",
+    "Folder listings provide inventory membership, not fidelity or publisher authentication.",
+    "No real standalone image/PPTX samples were present in this refresh."
   ],
   "inventory_verification": {
     "method": "Direct folder fetches for all three subjects; Physics parent IDs independently verified through file metadata.",
     "search_discrepancy": "Parent-filtered search returned zero Physics results despite direct folder listing returning two PDFs. Search results are not authoritative for corpus completeness."
   },
-  "local_originals_retained": 0,
+  "local_originals_retained": 6,
   "original_files_downloaded_semantics": "Unique Drive source files ever temporarily staged; repeated transfers are not counted twice.",
-  "last_scope_refresh_date": "2026-10-22",
-  "last_scope_refresh_method": "Direct authorized root and all three subject folder listings; six PDFs, no additional children observed."
+  "last_scope_refresh_date": "2026-11-15",
+  "last_scope_refresh_method": "Direct authorized root plus all three verified subject folders; 53 PDF children (each listing below 100-child cap), no nested folders or other formats observed."
 }
