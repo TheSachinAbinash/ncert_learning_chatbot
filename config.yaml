@@ -40,4 +40,4 @@ textbook_jobs:
       - lebo1ps-combined-part-12.pdf  
     collection_name: biology_ncert_class12_full
     start_page: 1 # For multi-part books, it's often best to process all pages
-    end_page: 999   # A high number ensures all pages in each part are readnd_page: 999  
+    end_page: 999   # A high number ensures all pages in each part are read
